@@ -105,3 +105,12 @@ class SpotifyPlaylist(Playlist):
             url=data["external_urls"]["spotify"],
             owner=SpotifyUser.from_provider(data["owner"]),
         )
+
+
+class SpotifyUser(BaseLibraryUser):
+    @classmethod
+    def from_provider(cls, data: dict[str, Any]) -> "SpotifyUser":
+        return cls(
+            name=data["display_name"] if data["display_name"] else None,
+            id=data["id"],
+        )

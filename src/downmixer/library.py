@@ -13,6 +13,26 @@ class AlbumType(Enum):
     COMPILATION = 3
 
 
+@dataclass
+class BaseLibraryUser:
+    """Base class for a user of a music library."""
+
+    id: str = None
+    name: Optional[str] = None
+
+    @classmethod
+    def from_provider(cls, data: Any):
+        """Create an instance of this class from data coming from a provider's API.
+
+        Args:
+            data (Any): Data from the provider's API.
+
+        Returns:
+             An instance of this class.
+        """
+        pass
+
+
 class BaseLibraryItem:
     """Base class for library items containing standard methods to easily create class instances from the Spotify
     API. Child classes of this class must be
@@ -151,3 +171,4 @@ class Playlist(BaseLibraryItem):
     images: Optional[list[dict]] = None
     id: Optional[str] = None
     url: Optional[str] = None
+    owner: Optional[BaseLibraryUser] = None
