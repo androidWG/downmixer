@@ -10,8 +10,8 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 from typing import Optional, Any, Callable
 
-import yt_dlp
 import ytmusicapi
+from yt_dlp import YoutubeDL
 
 from downmixer import matching, utils
 from downmixer.file_tools import AudioCodecs
@@ -48,7 +48,7 @@ def album_from_ytmusic(data: dict[str, Any]) -> Album:
     Returns:
         Album instance populated from the dict.
     """
-    return Album(name=data["name"])
+    return Album(name=data["name"], id=data["id"] if data["id"] else None)
 
 
 def song_from_ytmusic(data: dict[str, Any]) -> Song:
@@ -75,6 +75,7 @@ def song_from_ytmusic(data: dict[str, Any]) -> Song:
         album=album_from_ytmusic(data["album"]) if data["album"] else None,
         duration=data["duration_seconds"],
         url=f"https://music.youtube.com/watch?v={data['videoId']}",
+        id=data["videoId"],
     )
 
 
@@ -125,21 +126,19 @@ def _get_auth_headers(cookiejar: CookieJar) -> str | None:
     return json.dumps(auth_headers)
 
 
-async def _run_in_loop(func: Callable, kwargs: dict) -> Any:
+async def _run_in_loop(func: Callable, *args, **kwargs) -> Any:
     """Runs a synchronous function asynchronously using the current event loop.
 
     Args:
         func: Function to be called.
-        kwargs: Dictionary of keyword arguments that will be passed to the function.
+        args: Positional arguments to be passed to the function.
+        kwargs: Keyword arguments to be passed to the function.
 
     Returns:
         (Any): Whatever the `func` function originally returns.
     """
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(
-        None,
-        functools.partial(func, **kwargs),
-    )
+    return await loop.run_in_executor(None, functools.partial(func, *args, **kwargs))
 
 
 class YouTubeMusicAudioProvider(BaseAudioProvider):
@@ -212,7 +211,7 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
         )
         url = result.download_url
         metadata = await _run_in_loop(
-            self.youtube_dl.extract_info, {"url": url, "download": True}
+            self.youtube_dl.extract_info, url=url, download=True
         )
         logger.info("Finished downloading")
 
