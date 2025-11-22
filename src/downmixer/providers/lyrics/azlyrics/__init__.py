@@ -1,6 +1,7 @@
 from typing import Optional
 
 import requests
+import logging
 from bs4 import BeautifulSoup, Comment, ResultSet
 
 from downmixer import matching
@@ -13,6 +14,8 @@ COPYRIGHT_DISCLAIMER = (
 )
 
 # TODO: Remove AZLyrics and add Genius provider
+
+logger = logging.getLogger("downmixer").getChild(__name__)
 
 
 def search_result_from_azlyrics(
@@ -48,31 +51,53 @@ class AZLyricsProvider(BaseLyricsProvider):
     def __init__(self, options: dict = None):
         super().__init__({})
         headers = {
+            "Host": "www.azlyrics.com",
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/96.0.4664.110 Safari/537.36"
+            ),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.5",
+            "Accept-Encoding": "gzip, deflate, br, zstd",
+            "DNT": "1",
             "Connection": "keep-alive",
-            "Pragma": "no-cache",
-            "Cache-Control": "no-cache",
-            "sec-ch-ua": '"Chromium";v="104", " Not A;Brand";v="99", "Google Chrome";v="104"',
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/104.0.0.0 Safari/537.36",
-            "Accept": "*/*",
-            "Sec-Fetch-Site": "same-origin",
-            "Sec-Fetch-Mode": "cors",
-            "Sec-Fetch-Dest": "empty",
-            "Accept-Language": "en-US;q=0.8,en;q=0.7",
+            "Upgrade-Insecure-Requests": "1",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "Priority": "u=0, i",
         }
 
         self.session = requests.Session()
         self.session.headers.update(headers)
 
-        resp = self.session.get("https://www.azlyrics.com/geo.js")
+        self.x_code = self._get_x_code()
+
+    def _get_x_code(self) -> Optional[str]:
+        """AZLyrics requires an `x_code` parameter to be sent with search requests. This code is
+        dynamically generated and can be found in the `geo.js` file on the AZLyrics website.
+
+        Returns:
+            Optional[str]: The x_code required for searching AZLyrics.
+        """
+        try:
+            self.session.get("https://www.azlyrics.com/")
+            resp = self.session.get("https://www.azlyrics.com/geo.js")
+        except (requests.ConnectionError, requests.TooManyRedirects) as e:
+            logger.warning("Failed to get x_code from AZLyrics", exc_info=e)
+            return None
 
         js_code = resp.text
         start_index = js_code.find('value"') + 9
         end_index = js_code[start_index:].find('");')
 
-        self.x_code = js_code[start_index : start_index + end_index]
+        return js_code[start_index : start_index + end_index]
 
     async def get_lyrics(self, search_result: LyricsSearchResult) -> Optional[str]:
+        if self.x_code is None:
+            return None
+
         response = self.session.get(search_result.url)
         soup = BeautifulSoup(response.content, "html.parser")
 
@@ -89,11 +114,16 @@ class AZLyricsProvider(BaseLyricsProvider):
         return None
 
     async def search(self, song: Song) -> Optional[list[LyricsSearchResult]]:
-        params = {"q": song.full_title, "x": self.x_code, "w": "songs"}
+        if self.x_code is None:
+            return None
 
-        response = self.session.get(
-            "https://search.azlyrics.com/search.php", params=params
-        )
+        params = {
+            "q": song.full_title.replace(" ", "+"),
+            "x": self.x_code,
+            "w": "songs",
+        }
+
+        response = self.session.get("https://www.azlyrics.com/search/", params=params)
         soup = BeautifulSoup(response.content, "html.parser")
 
         td_tags = soup.find_all("td")
