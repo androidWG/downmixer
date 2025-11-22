@@ -1,6 +1,6 @@
 from typing import Any
 
-from downmixer.library import Album, Artist, Song, Playlist
+from downmixer.library import Album, Artist, Song, Playlist, BaseLibraryUser
 
 
 class SpotifyArtist(Artist):
@@ -47,9 +47,11 @@ class SpotifySong(Song):
     def from_provider(
         cls, data: dict[str, Any], extra_data: dict[str, Any] = None
     ) -> "SpotifySong":
-        if "album" in data.keys():
+        if data is None:
+            raise ValueError("Data cannot be None")
+        elif "album" in data.keys():
             album = data["album"]
-        elif "album" in extra_data.keys():
+        elif extra_data and "album" in extra_data.keys():
             album = extra_data["album"]
         else:
             album = None
@@ -81,7 +83,7 @@ class SpotifySong(Song):
         """Takes in a list of tracks from the Spotify API and returns a list of SpotifySongs."""
         try:
             return [cls.from_provider(x["track"], extra_data) for x in data]
-        except KeyError:
+        except (KeyError, ValueError):
             return [cls.from_provider(x, extra_data) for x in data]
 
 
@@ -93,8 +95,13 @@ class SpotifyPlaylist(Playlist):
         return cls(
             name=data["name"],
             description=data["description"],
-            tracks=SpotifySong.from_provider_list(data["tracks"]["items"]),
+            tracks=(
+                SpotifySong.from_provider_list(data["tracks"]["items"])
+                if "items" in data["tracks"]
+                else None
+            ),
             images=data["images"],
             id=data["uri"],
-            url=data["url"],
+            url=data["external_urls"]["spotify"],
+            owner=SpotifyUser.from_provider(data["owner"]),
         )

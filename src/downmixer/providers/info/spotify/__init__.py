@@ -6,7 +6,6 @@ import re
 import spotipy
 
 from downmixer import utils
-from downmixer.library import Playlist
 from downmixer.providers import BaseInfoProvider, ResourceType
 from .library import SpotifySong, SpotifyPlaylist, SpotifyAlbum
 
@@ -38,7 +37,7 @@ class SpotifyInfoProvider(BaseInfoProvider):
     def __init__(self, options: dict = None):
         default_options = {
             "auth": {
-                "scope": "user-library-read,user-follow-read,playlist-read-private",
+                "scope": "user-library-read,user-follow-read,playlist-read-private,playlist-read-collaborative",
             }
         }
         options = utils.merge_dicts_with_priority(default_options, options)
@@ -103,7 +102,7 @@ class SpotifyInfoProvider(BaseInfoProvider):
         results = _get_all(self.client.current_user_playlists)
         return SpotifyPlaylist.from_provider_list(results)
 
-    def get_all_user_albums(self) -> list[Playlist]:
+    def get_all_user_albums(self) -> list[SpotifyAlbum]:
         super().get_all_user_albums()
 
         results = _get_all(self.client.current_user_saved_albums, limit=50)
