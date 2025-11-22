@@ -35,8 +35,7 @@ def artist_from_ytmusic(data: dict[str, Any]) -> Artist:
 
 
 def album_from_ytmusic(data: dict[str, Any]) -> Album:
-    """Create an Album instance from a dict provided by the YouTube Music API search function. Sadly the only
-    metadata of use form the search results is the title of the album. More info on the result's schema [here](
+    """Create an Album instance from a dict provided by the YouTube Music API search function. More info on the result's schema [here](
     https://ytmusicapi.readthedocs.io/en/stable/reference.html#search).
 
     Args:
