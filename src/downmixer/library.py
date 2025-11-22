@@ -88,6 +88,9 @@ class Artist(BaseLibraryItem):
         else:
             return hash(self.name)
 
+    def __str__(self):
+        return self.name
+
     def slug(self) -> "Artist":
         """Returns self with sluggified text attributes."""
         return Artist(
@@ -117,6 +120,9 @@ class Album(BaseLibraryItem):
             return hash(self.id)
         else:
             return hash(self.name)
+
+    def __str__(self):
+        return self.name + " by " + self.artists[0].name
 
     def slug(self) -> "Album":
         """Returns self with sluggified text attributes."""
@@ -154,6 +160,9 @@ class Song(BaseLibraryItem):
             return hash(self.id)
         else:
             return hash(self.name)
+
+    def __str__(self):
+        return self.full_title
 
     def slug(self) -> "Song":
         """Returns self with sluggified text attributes."""
@@ -202,3 +211,6 @@ class Playlist(BaseLibraryItem):
             return hash(self.id)
         else:
             return hash(self.name)
+
+    def __str__(self):
+        return self.name + " by " + (self.owner.name if self.owner else "Unknown")
