@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import re
+from typing import Optional
 
 import spotipy
 
@@ -36,19 +37,41 @@ def _get_all(func, limit=50, *args, **kwargs):
 class SpotifyInfoProvider(BaseInfoProvider):
     _name = "Spotify"
 
-    def __init__(self, options: dict = None):
-        default_options = {
-            "auth": {
-                "scope": "user-library-read,user-follow-read,playlist-read-private,playlist-read-collaborative",
-            }
+    def __init__(
+        self,
+        options: Optional[dict] = {},
+        auth_class: (
+            spotipy.SpotifyOAuth
+            | spotipy.SpotifyClientCredentials
+            | spotipy.SpotifyImplicitGrant
+        ) = spotipy.SpotifyOAuth,
+        auth_options: Optional[dict] = None,
+    ):
+        """Intializes the SpotifyInfoProvide and the Spotipy client. This will prompt the user to authenticate if necessary.
+
+        Args:
+            options: dict of options to directly pass to the spotipy client. See the [spotipy documentation](https://spotipy.readthedocs.io/en/latest/#spotipy.client.Spotify.__init__) for all available options.
+            auth_class: The authentication class to use. Defaults to `spotipy.SpotifyOAuth`. Other options are `spotipy.SpotifyClientCredentials` and `spotipy.SpotifyImplicitGrant`. This variable is passed directly to the spotipy client with the `auth_manager` parameter. See [here](https://spotipy.readthedocs.io/en/latest/#authorization-code-flow) for more information.
+            auth_options: dict of options to pass to the authentication class. See the respective spotipy documentation for all available options: [SpotifyOAuth](https://spotipy.readthedocs.io/en/latest/#spotipy.oauth2.SpotifyOAuth), [SpotifyClientCredentials](https://spotipy.readthedocs.io/en/latest/#spotipy.oauth2.SpotifyClientCredentials), [SpotifyImplicitGrant](https://spotipy.readthedocs.io/en/latest/#spotipy.oauth2.SpotifyImplicitGrant).
+        """
+        default_auth_options = {
+            "scope": "user-library-read,user-follow-read,playlist-read-private,playlist-read-collaborative"
         }
-        options = utils.merge_dicts_with_priority(default_options, options)
+        merged_auth_options = utils.merge_dicts_with_priority(
+            default_auth_options, auth_options
+        )
         super().__init__(options)
 
-        # TODO: Manage auth properly
-        self.client = spotipy.Spotify(
-            auth_manager=spotipy.SpotifyOAuth(**options["auth"])
-        )
+        logger.debug("Initializing auth class %s", auth_class.__name__)
+        auth_manager = auth_class(**merged_auth_options)
+
+        try:
+            parsed_options = options if options is not None else {}
+            self.client = spotipy.Spotify(auth_manager=auth_manager, **parsed_options)
+        except Exception as e:
+            # TODO: catch specific exceptions
+            logger.error("Failed to initialize Spotify client: %s", e)
+            raise e
 
         self.connected = True
 

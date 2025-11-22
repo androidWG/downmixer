@@ -18,7 +18,7 @@ The default `SpotifyInfoProvider` will use OAuth to authenticate its API request
 | SPOTIPY_CLIENT_SECRET | <your client secret\>        |
 | SPOTIPY_REDIRECT_URI  | <one of your redirect URIs\> |
 
-On the first usage or when the token expires, the Spotipy library will open a webpage where you'll need to login, authorize the app and paste the URL you were redirected to.
+On the first usage or when the token expires, the Spotipy library will open a webpage where you'll need to login, authorize the app and sometimes, paste the URL you were redirected to.
 
 ## Usage
 
@@ -36,22 +36,22 @@ downmixer [OPTIONS] {COMMAND}
 
 ### Options
 
-* `-h, --help`
+#### `-h, --help`
   * Show the help message
-* `-t THREADS, --threads THREADS`
+#### `-t THREADS, --threads THREADS`
   * Number of threads to use for parallel downloads.
-* `-o OUTPUT, --output-folder OUTPUT`
+#### `-o OUTPUT, --output-folder OUTPUT`
   * Path to the folder in which the final processed files will be placed.
-* `-ip PROVIDER, --info-provider PROVIDER`
+#### `-ip PROVIDER, --info-provider PROVIDER`
   * Info provider extending BaseInfoProvider to use. Defaults to 'SpotifyInfoProvider'.
-* `-ip-settings SETTINGS, --info-provider-settings SETTINGS`
+#### `-ip-settings SETTINGS, --info-provider-settings SETTINGS`
   * Settings for the info provider as a JSON string. See documentation for available options for each provider.
-* `-ap PROVIDER, --audio-provider PROVIDER`
+#### `-ap PROVIDER, --audio-provider PROVIDER`
   * Audio provider extending BaseAudioProvider to use. Defaults to 'YouTubeMusicAudioProvider'.
-* `-ap-settings SETTINGS, --audio-provider-settings SETTINGS`
+#### `-ap-settings SETTINGS, --audio-provider-settings SETTINGS`
   * Settings for the audio provider as a JSON string. See documentation for available options for each provider.
-* `-lp PROVIDER, --lyrics-provider PROVIDER`
+#### `-lp PROVIDER, --lyrics-provider PROVIDER`
   * Lyrics provider extending BaseLyricsProvider to use. Defaults to 'AZLyricsProvider'.
-* `-lp-settings SETTINGS, --lyrics-provider-settings SETTINGS`
+#### `-lp-settings SETTINGS, --lyrics-provider-settings SETTINGS`
   * Settings for the lyrics provider as a JSON string. See documentation for available options for each provider.
 

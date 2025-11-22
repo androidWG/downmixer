@@ -10,8 +10,23 @@ plugins:
         python:
           paths: [ src ]
           options:
+            members_order: source
             show_submodules: true
-            show_source: false
+            show_source: true
+            group_by_category: true
+            show_signature: false
+            docstring_section_style: spacy
+            show_signature_type_parameters: true
+            merge_init_into_class: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            show_if_no_docstring: true
+            show_category_heading: true
+            summary:
+              classes: true
+              functions: false
+              modules: true
+              attributes: false
   - gen-files:
       scripts:
         - gen_pages.py
@@ -62,6 +77,9 @@ markdown_extensions:
   - admonition
   - abbr
   - attr_list
+  - toc:
+      title: On this page
+      permalink: true
   - pymdownx.snippets:
       auto_append:
         - includes/abbreviations.md

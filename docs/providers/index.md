@@ -14,12 +14,14 @@ Additionally, info providers need a [`library.py` file](library.py%20file.md) wi
 deriving from `BaseLibraryItem` (`Artist`, `Album`, `Song`, and`Playlist`). These base classes provide async search and
 download methods that must be overridden.
 
+See the [reference](../reference/providers/index.md) for a complete overview of all providers.
+
 ----
 
 ## Info Providers
 
 #### Bundled
-- `SpotifyInfoProvider`
+- [`SpotifyInfoProvider`](../reference/providers/info/spotify/index.md#downmixer.providers.info.spotify.SpotifyInfoProvider)
 
 Where the songs will be searched for a query and (preferably, but not enforced by Downmixer) where the information for
 the final file's ID3 tags will be sourced from.
@@ -27,13 +29,13 @@ the final file's ID3 tags will be sourced from.
 ## Audio Providers
 
 #### Bundled
-- `YouTubeMusicAudioProvider`
+- [`YouTubeMusicAudioProvider`](../reference/providers/audio/youtube_music/index.md#downmixer.providers.audio.youtube_music.YouTubeMusicAudioProvider)
 
 Where the audio file will be downloaded from.
 
 ## Lyrics Providers
 
 #### Bundled
-- `AZLyricsProvider`
+- [`AZLyricsProvider`](../reference/providers/lyrics/azlyrics/index.md#downmixer.providers.lyrics.azlyrics.AZLyricsProvider)
 
 Where lyrics are searched for each song, and if found added to the song's ID3 tag.

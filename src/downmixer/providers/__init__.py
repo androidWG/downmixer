@@ -1,4 +1,4 @@
-"""Defines base provider classes and give default lyrics and audio providers."""
+"""Defines base provider classes and give default lyrics, info and audio providers. For more information on Downmixer's providers system, refer to the [Providers](../../providers/index.md) page."""
 
 from __future__ import annotations
 
