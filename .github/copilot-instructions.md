@@ -1,0 +1,1 @@
+When generating documentation, use Google-style docstrings and do not replace docstrings that are already present in the code.
