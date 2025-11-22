@@ -32,6 +32,15 @@ def tag_download(download: Download, custom_tags: dict[str, str] | None = None):
 
 
 def _save_easy_tag(download: Download, custom_tags: dict[str, str] | None = None):
+    # Create keys before instance creation
+    if custom_tags:
+        logger.debug("Adding custom tags")
+        for key, value in custom_tags.items():
+            if not value or key.lower() in EasyID3.valid_keys:
+                continue
+
+            EasyID3.RegisterTXXXKey(key, key.upper())
+
     easy_id3 = mutagen.File(download.filename, easy=True)
 
     logger.debug("Deleting old tag information")
@@ -51,11 +60,8 @@ def _save_easy_tag(download: Download, custom_tags: dict[str, str] | None = None
         _return_if_valid(download.song.album.track_count),
     ]
     # TODO: include all tags possible here, grab them from youtube/spotify if needed
-
-    if custom_tags:
-        logger.debug("Adding custom tags")
-        for key, value in custom_tags.items():
-            EasyID3.RegisterTXXXKey(key, value)
+    for key, value in custom_tags.items():
+        if value:
             easy_id3[key] = value
 
     logger.info("Saving EasyID3 data to file")
