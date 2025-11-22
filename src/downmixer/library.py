@@ -20,6 +20,12 @@ class BaseLibraryUser:
     id: str = None
     name: Optional[str] = None
 
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        else:
+            return hash(self.name)
+
     @classmethod
     def from_provider(cls, data: Any):
         """Create an instance of this class from data coming from a provider's API.
@@ -76,6 +82,12 @@ class Artist(BaseLibraryItem):
     id: Optional[str] = None
     url: Optional[str] = None
 
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        else:
+            return hash(self.name)
+
     def slug(self) -> "Artist":
         """Returns self with sluggified text attributes."""
         return Artist(
@@ -99,6 +111,12 @@ class Album(BaseLibraryItem):
     cover: Optional[str] = None
     id: Optional[str] = None
     url: Optional[str] = None
+
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        else:
+            return hash(self.name)
 
     def slug(self) -> "Album":
         """Returns self with sluggified text attributes."""
@@ -130,6 +148,12 @@ class Song(BaseLibraryItem):
     id: Optional[str] = None
     url: Optional[str] = None
     cover: Optional[str] = None
+
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        else:
+            return hash(self.name)
 
     def slug(self) -> "Song":
         """Returns self with sluggified text attributes."""
@@ -172,3 +196,9 @@ class Playlist(BaseLibraryItem):
     id: Optional[str] = None
     url: Optional[str] = None
     owner: Optional[BaseLibraryUser] = None
+
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        else:
+            return hash(self.name)
