@@ -9,9 +9,9 @@ permissions:
 jobs:
   docs:
     name: Update docs
-    runs-on: ubuntu-latest
+    runs-on: docker
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v4
         with:
           python-version: 3.x
@@ -20,4 +20,4 @@ jobs:
           key: ${{ github.ref }}
           path: .cache
       - run: pip install mkdocs-material mkdocstrings[python] mkdocs-gen-files mkdocs mkdocs-awesome-pages-plugin
-      - run: mkdocs gh-deploy --force
+      - run: mkdocs gh-deploy -b pages

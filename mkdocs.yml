@@ -70,7 +70,7 @@ theme:
 extra_css:
   - stylesheets/extra.css
 
-repo_url: https://github.com/neufter/downmixer
+repo_url: https://git.gay/neufter/downmixer
 repo_name: neufter/downmixer
 
 markdown_extensions:
