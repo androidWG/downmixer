@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Optional, Type
 
+from downmixer import utils
 from downmixer.types import LoggerLike
 from downmixer.types.library import Playlist, ResourceType, Song
 from downmixer.types.processing import AudioSearchResult, Download, LyricsSearchResult
@@ -19,15 +20,40 @@ class BaseProvider:
     """
 
     _name = ""
+    _default_options = {}
 
-    def __init__(self, options: Optional[dict] = None):
+    def __init__(self, options: Optional[dict] = None, logger: "LoggerLike" = None):
         """Initializes the provider.
 
         Args:
             options: Dictionary of options to pass to the provider. See documentation for each provider for
                 available options.
+            logger: Logger-like object to use for logging. If None, uses the default logger.
         """
-        self.options = options
+
+        class LoggerWrapper:
+            @staticmethod
+            def debug(msg):
+                nonlocal logger
+                logger.debug(msg)
+
+            @staticmethod
+            def info(msg):
+                nonlocal logger
+                logger.info(msg)
+
+            @staticmethod
+            def warning(msg):
+                nonlocal logger
+                logger.warning(msg)
+
+            @staticmethod
+            def error(msg, exc_info=None):
+                nonlocal logger
+                logger.error(msg, exc_info=exc_info)
+
+        self.options = utils.merge_dicts_with_priority(self._default_options, options)
+        self.logger = LoggerWrapper()
 
     @property
     def name(self) -> str:

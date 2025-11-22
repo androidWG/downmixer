@@ -13,13 +13,13 @@ from typing import Any, Callable, Optional
 import ytmusicapi
 from yt_dlp import YoutubeDL
 
-from downmixer import matching, utils
+from downmixer import matching
 from downmixer.file_tools import AudioCodecs
 from downmixer.providers import BaseAudioProvider
 from downmixer.types.library import Album, Artist, Song
 from downmixer.types.processing import AudioSearchResult, Download
 
-logger = logging.getLogger("downmixer").getChild(__name__)
+_logger = logging.getLogger("downmixer").getChild(__name__)
 
 
 def artist_from_ytmusic(data: dict[str, Any]) -> Artist:
@@ -150,19 +150,21 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
     """
 
     _name = "YouTube Music"
+    _default_options = {
+        "encoding": "UTF-8",
+        "format": "bestaudio",
+        "continuedl": True,
+        "retries": 10,
+    }
 
-    def __init__(self, options: dict = None):
-        default_options = {
-            "encoding": "UTF-8",
-            "format": "bestaudio",
-            "continuedl": True,
-            "retries": 10,
-        }
-        merged_options = utils.merge_dicts_with_priority(default_options, options)
-        super().__init__(merged_options)
+    def __init__(self, options: Optional[dict] = None, logger: "LoggerLike" = None):
+        if not logger:
+            logger = _logger
+
+        super().__init__(options, logger)
 
         self.youtube_dl = YoutubeDL(self.options)
-        logger.debug(f"Initialized YoutubeDL client with options: {self.options}")
+        self.logger.debug(f"Initialized YoutubeDL client with options: {self.options}")
 
         # For some reason some songs like 70tjloUDVlGYkapPPTWRxU weren't found via ISRC if the language param was not
         # specified 🤷🏻‍♀️. Selecting English bought a completely fucked up result too. I copied "de" (aka German)
@@ -172,20 +174,22 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
         )  # TODO: add YTMusic authentication
 
     async def search(self, song: Song) -> list[AudioSearchResult] | Song:
-        logger.info(f"Initializing search for song '{song.title}' with URI {song.id}")
+        self.logger.info(
+            f"Initializing search for song '{song.title}' with URI {song.id}"
+        )
         if song.isrc:
             query = song.isrc
         else:
             query = song.title
 
         # TODO: redo search if ISRC isn't found
-        logger.debug(f"Searching query '{query}'")
+        self.logger.debug(f"Searching query '{query}'")
         results = await _run_in_loop(
             self.client.search, query=query, filter="songs", ignore_spelling=True
         )
 
         if len(results) == 0:
-            logger.warning("Search returned no results")
+            self.logger.warning("Search returned no results")
             return song
 
         result_objects = []
@@ -193,20 +197,20 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
             result_song = song_from_ytmusic(r)
             search_result = search_result_from_ytmusic(song, result_song)
             result_objects.append(search_result)
-            logger.debug(
+            self.logger.debug(
                 f"Found song '{result_song.title}' with URL {result_song.url}, match value {search_result.match.sum}"
             )
 
         ordered_results = sorted(
             result_objects, reverse=True, key=lambda x: x.match.sum
         )
-        logger.debug(f"Ordered {len(ordered_results)} results")
+        self.logger.debug(f"Ordered {len(ordered_results)} results")
         return ordered_results
 
     async def download(
         self, result: AudioSearchResult, path: Path
     ) -> Optional[Download]:
-        logger.info(
+        self.logger.info(
             f"Starting download for search result '{result.song.title}' with URL {result.download_url}"
         )
 
@@ -218,11 +222,11 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
         metadata = await _run_in_loop(
             self.youtube_dl.extract_info, url=url, download=True
         )
-        logger.info("Finished downloading")
+        self.logger.info("Finished downloading")
 
         downloaded = metadata["requested_downloads"][0]
 
-        logger.debug("Creating download object")
+        self.logger.debug("Creating download object")
         return Download.from_parent(
             parent=result,
             filename=Path(downloaded["filepath"]),

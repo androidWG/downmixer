@@ -19,7 +19,7 @@ COPYRIGHT_DISCLAIMER = (
 
 # TODO: Remove AZLyrics and add Genius provider
 
-logger = logging.getLogger("downmixer").getChild(__name__)
+_logger = logging.getLogger("downmixer").getChild(__name__)
 
 
 def search_result_from_azlyrics(
@@ -89,7 +89,7 @@ class AZLyricsProvider(BaseLyricsProvider):
             self.session.get("https://www.azlyrics.com/")
             resp = self.session.get("https://www.azlyrics.com/geo.js")
         except (ConnectionError, TooManyRedirects) as e:
-            logger.warning("Failed to get x_code from AZLyrics", exc_info=e)
+            _logger.warning("Failed to get x_code from AZLyrics", exc_info=e)
             return None
 
         js_code = resp.text

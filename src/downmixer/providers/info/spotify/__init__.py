@@ -13,7 +13,8 @@ from downmixer.providers import BaseInfoProvider
 from downmixer.types.library import ResourceType
 from .library import SpotifyAlbum, SpotifyPlaylist, SpotifySong
 
-logger = logging.getLogger("downmixer").getChild(__name__)
+_logger = logging.getLogger("downmixer").getChild(__name__)
+
 
 resource_type_map = {
     ResourceType.SONG: "track",
@@ -60,32 +61,34 @@ class SpotifyInfoProvider(BaseInfoProvider):
 
     def __init__(
         self,
-        options=None,
+        options: Optional[dict] = None,
         auth_class: (
             spotipy.SpotifyOAuth
             | spotipy.SpotifyClientCredentials
             | spotipy.SpotifyImplicitGrant
         ) = spotipy.SpotifyOAuth,
         auth_options: Optional[dict] = None,
+        logger: "LoggerLike" = None,
     ):
-        """Intializes the SpotifyInfoProvider and the Spotipy client. This will prompt the user to authenticate if necessary.
+        """Initializes the SpotifyInfoProvider and the Spotipy client. This will prompt the user to authenticate if necessary.
 
         Args:
             options: dict of options to directly pass to the spotipy client. See the [spotipy documentation](https://spotipy.readthedocs.io/en/latest/#spotipy.client.Spotify.__init__) for all available options.
             auth_class: The authentication class to use. Defaults to `spotipy.SpotifyOAuth`. Other options are `spotipy.SpotifyClientCredentials` and `spotipy.SpotifyImplicitGrant`. This variable is passed directly to the spotipy client with the `auth_manager` parameter. See [here](https://spotipy.readthedocs.io/en/latest/#authorization-code-flow) for more information.
             auth_options: dict of options to pass to the authentication class. See the respective spotipy documentation for all available options: [SpotifyOAuth](https://spotipy.readthedocs.io/en/latest/#spotipy.oauth2.SpotifyOAuth), [SpotifyClientCredentials](https://spotipy.readthedocs.io/en/latest/#spotipy.oauth2.SpotifyClientCredentials), [SpotifyImplicitGrant](https://spotipy.readthedocs.io/en/latest/#spotipy.oauth2.SpotifyImplicitGrant).
         """
-        if options is None:
-            options = {}
+        if not logger:
+            logger = _logger
+
+        super().__init__(options, logger)
         default_auth_options = {
             "scope": "user-library-read,user-follow-read,playlist-read-private,playlist-read-collaborative"
         }
         merged_auth_options = utils.merge_dicts_with_priority(
             default_auth_options, auth_options
         )
-        super().__init__(options)
 
-        logger.debug("Initializing auth class %s", auth_class.__name__)
+        self.logger.debug(f"Initializing auth class {auth_class.__name__}")
         auth_manager = auth_class(**merged_auth_options)
 
         try:
@@ -93,7 +96,7 @@ class SpotifyInfoProvider(BaseInfoProvider):
             self.client = spotipy.Spotify(auth_manager=auth_manager, **parsed_options)
         except Exception as e:
             # TODO: catch specific exceptions
-            logger.error("Failed to initialize Spotify client: %s", e)
+            self.logger.error("Failed to initialize Spotify client: %s", e)
             raise e
 
         self.connected = True
