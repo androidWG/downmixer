@@ -6,6 +6,7 @@ from urllib.request import urlopen
 
 import mutagen
 from mutagen.easyid3 import EasyID3
+
 # noinspection PyProtectedMember
 from mutagen.id3 import APIC, USLT, ID3
 
@@ -60,7 +61,7 @@ def _save_easy_tag(download: Download, custom_tags: dict[str, str] | None = None
         _return_if_valid(download.song.album.track_count),
     ]
     # TODO: include all tags possible here, grab them from youtube/spotify if needed
-    for key, value in custom_tags.items():
+    for key, value in custom_tags.items() if custom_tags else {}:
         if value:
             easy_id3[key] = value
 
