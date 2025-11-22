@@ -67,7 +67,7 @@ def song_from_ytmusic(data: dict[str, Any]) -> Song:
     return Song(
         name=data["title"],
         artists=[artist_from_ytmusic(x) for x in data["artists"]],
-        album=album_from_ytmusic(data["album"]),
+        album=album_from_ytmusic(data["album"]) if data["album"] else None,
         duration=data["duration_seconds"],
         url=f"https://music.youtube.com/watch?v={data['videoId']}",
     )
