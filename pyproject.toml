@@ -1,0 +1,54 @@
+[project]
+name = "downmixer"
+version = "0.1.0a0"
+description = "Synchronize streaming libraries easily!"
+authors = [{ name = "neufter", email = "neufter.dev@pm.me" }]
+requires-python = ">=3.9"
+readme = "README.md"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pytube",
+    "rapidfuzz",
+    "ytmusicapi",
+    "python-slugify",
+    "spotipy",
+    "yt-dlp",
+    "python-ffmpeg",
+    "mutagen",
+    "requests==2.32.0",
+    "beautifulsoup4",
+]
+
+[project.urls]
+Homepage = "https://git.gay/neufter/downmixer"
+Documentation = "https://neufter.pages.gay/downmixer"
+"Bug Tracker" = "https://git.gay/neufter/downmixer/issues"
+
+[project.scripts]
+downmixer = "downmixer:command_line"
+
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+license = "GNU General Public License v3 (GPLv3)"
+
+[dependency-groups]
+dev = [
+    "black==24.3.0",
+    "build",
+    "mkdocs-material",
+    "mkdocs",
+    "mkdocstrings[python]",
+    "mkdocs-gen-files",
+    "mkdocs-awesome-pages-plugin",
+]
+
