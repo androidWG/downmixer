@@ -20,8 +20,7 @@ logger = logging.getLogger("downmixer").getChild(__name__)
 
 
 def artist_from_ytmusic(data: dict[str, Any]) -> Artist:
-    """Create an Artist instance from a dict provided by the YouTube Music API search function. Sadly the only
-    metadata of use form the search results is the title of the artist. More info on the result's schema [here](
+    """Create an Artist instance from a dict provided by the YouTube Music API search function. More info on the result's schema [here](
     https://ytmusicapi.readthedocs.io/en/stable/reference.html#search).
 
     Args:
@@ -32,7 +31,7 @@ def artist_from_ytmusic(data: dict[str, Any]) -> Artist:
     Returns:
         Artist instance populated from the dict.
     """
-    return Artist(name=data["name"])
+    return Artist(name=data["name"], id=data["id"] if data["id"] else None)
 
 
 def album_from_ytmusic(data: dict[str, Any]) -> Album:
@@ -64,9 +63,14 @@ def song_from_ytmusic(data: dict[str, Any]) -> Song:
     Returns:
         Song instance populated from the dict.
     """
+
+    artists = [artist_from_ytmusic(x) for x in data["artists"] if x["id"]]
+    if len(artists) == 0:
+        artists = [artist_from_ytmusic(x) for x in data["artists"]]
+
     return Song(
         name=data["title"],
-        artists=[artist_from_ytmusic(x) for x in data["artists"]],
+        artists=artists,
         album=album_from_ytmusic(data["album"]) if data["album"] else None,
         duration=data["duration_seconds"],
         url=f"https://music.youtube.com/watch?v={data['videoId']}",
