@@ -81,7 +81,7 @@ class Download(AudioSearchResult):
         bitrate: float,
         audio_codec: AudioCodecs,
     ):
-        """Make a Download instance with the information from a parent `ProviderSearchResult` class.
+        """Make a Download instance with the information from a parent `AudioSearchResult` class.
 
         Args:
             parent (AudioSearchResult): The class instance being used.
@@ -130,7 +130,7 @@ class BaseAudioProvider:
 
     async def search(self, song: Song) -> list[AudioSearchResult] | Song:
         """Retrieves search results as list of `AudioSearchResult` objects ordered by match, highest to lowest.
-        Can return None if a problem occurs.
+        If no results are found, returns the Song object.
 
         Args:
             song (Song): Song object which will be searched.
