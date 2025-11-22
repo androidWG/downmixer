@@ -10,7 +10,7 @@ from requests.exceptions import ConnectionError, TooManyRedirects
 from downmixer import matching
 from downmixer.providers import BaseLyricsProvider
 from downmixer.types.library import Artist, Song
-from downmixer.types.processing import LyricsSearchResult
+from downmixer.types.search import LyricsSearchResult
 
 COPYRIGHT_DISCLAIMER = (
     "Usage of azlyrics.com content by any third-party lyrics provider is prohibited by our "

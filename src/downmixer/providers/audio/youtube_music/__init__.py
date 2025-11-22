@@ -17,7 +17,8 @@ from downmixer import matching
 from downmixer.file_tools import AudioCodecs
 from downmixer.providers import BaseAudioProvider
 from downmixer.types.library import Album, Artist, Song
-from downmixer.types.processing import AudioSearchResult, Download
+from downmixer.types.processing import Download
+from downmixer.types.search import AudioSearchResult
 
 _logger = logging.getLogger("downmixer").getChild(__name__)
 

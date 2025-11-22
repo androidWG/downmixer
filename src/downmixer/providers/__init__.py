@@ -11,7 +11,8 @@ from typing import Optional, Type
 from downmixer import utils
 from downmixer.types import LoggerLike
 from downmixer.types.library import Playlist, ResourceType, Song
-from downmixer.types.processing import AudioSearchResult, Download, LyricsSearchResult
+from downmixer.types.processing import Download
+from downmixer.types.search import AudioSearchResult, LyricsSearchResult
 
 
 class BaseProvider:
@@ -135,6 +136,12 @@ class BaseInfoProvider(BaseProvider):
 
     connected = False
 
+    def _check_connection(self):
+        if not self.connected:
+            raise NotConnectedException(
+                "Not connected to platform, cannot retrieve data"
+            )
+
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
         pass
 
@@ -150,6 +157,19 @@ class BaseInfoProvider(BaseProvider):
         """"""
         pass
 
+    def search(self, query: str) -> list[Song]:
+        """Searches for songs on the info provider platform.
+
+        Args:
+            query (str): The search query string.
+
+        Returns:
+            List of Song objects matching the search query.
+        """
+        self._check_connection()
+
+        pass
+
     def get_song(self, track_id: str) -> Song:
         """Retrieve a song from the info provider. Returns a new Song object with the metadata from
         the provider.
@@ -160,10 +180,7 @@ class BaseInfoProvider(BaseProvider):
         Returns:
             Song object with the metadata retrieved from the provider.
         """
-        if not self.connected:
-            raise NotConnectedException(
-                "Not connected to platform, cannot retrieve data"
-            )
+        self._check_connection()
 
         if not self.check_valid_url(track_id, [ResourceType.SONG]):
             raise ValueError(f"{track_id} is an invalid song URL or ID")
@@ -178,10 +195,7 @@ class BaseInfoProvider(BaseProvider):
         Returns:
             User's playlists as a list of Song objects.
         """
-        if not self.connected:
-            raise NotConnectedException(
-                "Not connected to platform, cannot retrieve data"
-            )
+        self._check_connection()
 
         if not self.check_valid_url(
             playlist_id, [ResourceType.PLAYLIST, ResourceType.ALBUM]
@@ -196,10 +210,7 @@ class BaseInfoProvider(BaseProvider):
         Returns:
             User's playlists as a list of Playlist objects.
         """
-        if not self.connected:
-            raise NotConnectedException(
-                "Not connected to platform, cannot retrieve data"
-            )
+        self._check_connection()
         pass
 
     def get_all_user_albums(self) -> list[Playlist]:
@@ -208,10 +219,7 @@ class BaseInfoProvider(BaseProvider):
         Returns:
             User's albums as a list of Album objects.
         """
-        if not self.connected:
-            raise NotConnectedException(
-                "Not connected to platform, cannot retrieve data"
-            )
+        self._check_connection()
         pass
 
     def get_all_user_songs(self) -> list[Song]:
@@ -221,10 +229,7 @@ class BaseInfoProvider(BaseProvider):
         Returns:
             User's playlists as a list of Playlist objects.
         """
-        if not self.connected:
-            raise NotConnectedException(
-                "Not connected to platform, cannot retrieve data"
-            )
+        self._check_connection()
         pass
 
 
