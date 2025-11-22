@@ -104,9 +104,9 @@ class Download(AudioSearchResult):
         )
 
 
-class BaseAudioProvider:
+class BaseProvider:
     """
-    Base class for all audio providers. Defines the interface that any audio provider in Downmixer should use.
+    Base class for all providers. Defines the interface that any provider in Downmixer should use.
     """
 
     _name = ""
@@ -127,6 +127,12 @@ class BaseAudioProvider:
     @property
     def sanitized_name(self, separator: str = "-") -> str:
         return self.name.lower().replace(" ", separator)
+
+
+class BaseAudioProvider(BaseProvider):
+    """
+    Base class for all audio providers. Defines the interface that any audio provider in Downmixer should use.
+    """
 
     async def search(self, song: Song) -> list[AudioSearchResult] | Song:
         """Retrieves search results as list of `AudioSearchResult` objects ordered by match, highest to lowest.
@@ -155,29 +161,10 @@ class BaseAudioProvider:
         raise NotImplementedError
 
 
-class BaseLyricsProvider:
+class BaseLyricsProvider(BaseProvider):
     """
     Base class for all lyrics providers. Defines the interface that any lyrics provider in Downmixer should use.
     """
-
-    _name = ""
-
-    def __init__(self, options: dict = None):
-        """Initializes the provider.
-
-        Args:
-            options (dict): Dictionary of options to pass to the provider. See documentation for each provider for
-                available options.
-        """
-        self.options = options
-
-    @property
-    def name(self) -> str:
-        return self._name
-
-    @property
-    def sanitized_name(self, separator: str = "-") -> str:
-        return self.name.lower().replace(" ", separator)
 
     async def search(self, song: Song) -> Optional[list[LyricsSearchResult]]:
         """Retrieves search results as list of `LyricsSearchResult` objects ordered by match, highest to lowest.
@@ -203,12 +190,7 @@ class BaseLyricsProvider:
         raise NotImplementedError
 
 
-class NotConnectedException(Exception):
-    pass
-
-
-# noinspection PyTypeChecker
-class BaseInfoProvider:
+class BaseInfoProvider(BaseProvider):
     """Base class for all song info providers. Defines the interface that any song info provider in Downmixer should
     use.
 
@@ -216,25 +198,7 @@ class BaseInfoProvider:
     Deezer, Apple Music, etc. Used to get the user's library and read the data of that song on said platform.
     """
 
-    _name = ""
     connected = False
-
-    def __init__(self, options: dict = None):
-        """Initializes the provider.
-
-        Args:
-            options (dict): Dictionary of options to pass to the provider. See documentation for each provider for
-                available options.
-        """
-        self.options = options
-
-    @property
-    def name(self) -> str:
-        return self._name
-
-    @property
-    def sanitized_name(self, separator: str = "-") -> str:
-        return self.name.lower().replace(" ", separator)
 
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
         pass
@@ -327,6 +291,11 @@ class BaseInfoProvider:
                 "Not connected to platform, cannot retrieve data"
             )
         pass
+
+
+# noinspection PyTypeChecker
+class NotConnectedException(Exception):
+    pass
 
 
 # TODO: Add support for importing third-party providers
