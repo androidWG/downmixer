@@ -16,3 +16,4 @@ class AudioCodecs(Enum):
     MP4A_40_5 = "mp4a.40.5"
     MP4A_40_2 = "mp4a.40.2"
     OPUS = "opus"
+    FLAC = "flac"

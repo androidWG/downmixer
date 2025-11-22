@@ -151,6 +151,7 @@ class Album(BaseLibraryItem):
     date: Optional[str] = None
     track_count: Optional[int] = None
     cover: Optional[str] = None
+    upc: Optional[str] = None
     id: Optional[str] = None
     url: Optional[str] = None
 
