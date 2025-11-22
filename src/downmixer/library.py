@@ -20,12 +20,6 @@ class BaseLibraryUser:
     id: str = None
     name: Optional[str] = None
 
-    def __hash__(self):
-        if self.id:
-            return hash(self.id)
-        else:
-            return hash(self.name)
-
     @classmethod
     def from_provider(cls, data: Any):
         """Create an instance of this class from data coming from a provider's API.
@@ -37,6 +31,12 @@ class BaseLibraryUser:
              An instance of this class.
         """
         pass
+
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        else:
+            return hash(self.name)
 
 
 class BaseLibraryItem:
@@ -82,15 +82,6 @@ class Artist(BaseLibraryItem):
     id: Optional[str] = None
     url: Optional[str] = None
 
-    def __hash__(self):
-        if self.id:
-            return hash(self.id)
-        else:
-            return hash(self.name)
-
-    def __str__(self):
-        return self.name
-
     def slug(self) -> "Artist":
         """Returns self with sluggified text attributes."""
         return Artist(
@@ -100,6 +91,15 @@ class Artist(BaseLibraryItem):
             id=self.id,
             url=self.url,
         )
+
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        else:
+            return hash(self.name)
+
+    def __str__(self):
+        return self.name
 
 
 @dataclass
@@ -119,10 +119,22 @@ class Album(BaseLibraryItem):
         if self.id:
             return hash(self.id)
         else:
-            return hash(self.name)
+            return hash(self.full_title)
 
-    def __str__(self):
-        return self.name + " by " + self.artists[0].name
+    @property
+    def title(self) -> str:
+        """str: Title of the album, including artist, in the format '[primary artist] - [album name]'."""
+        return self.artists[0].name + " - " + self.name
+
+    @property
+    def full_title(self) -> str:
+        """str: Full title of the album, including all artists, in the format [artist 1, artist 2, ...] - [album name]."""
+        return self.all_artists + " - " + self.name
+
+    @property
+    def all_artists(self) -> str:
+        """str: All artists' names, separated by a comma."""
+        return ", ".join(x.name for x in self.artists)
 
     def slug(self) -> "Album":
         """Returns self with sluggified text attributes."""
@@ -136,6 +148,9 @@ class Album(BaseLibraryItem):
             id=self.id,
             url=self.url,
         )
+
+    def __str__(self):
+        return self.full_title
 
 
 @dataclass
@@ -154,15 +169,6 @@ class Song(BaseLibraryItem):
     id: Optional[str] = None
     url: Optional[str] = None
     cover: Optional[str] = None
-
-    def __hash__(self):
-        if self.id:
-            return hash(self.id)
-        else:
-            return hash(self.name)
-
-    def __str__(self):
-        return self.full_title
 
     def slug(self) -> "Song":
         """Returns self with sluggified text attributes."""
@@ -188,12 +194,21 @@ class Song(BaseLibraryItem):
     @property
     def full_title(self) -> str:
         """str: Full title of the song, including all artists, in the format [artist 1, artist 2, ...] - [song name]."""
-        return (", ".join(x.name for x in self.artists)) + " - " + self.name
+        return self.all_artists + " - " + self.name
 
     @property
     def all_artists(self) -> str:
         """str: All artists' names, separated by a comma."""
         return ", ".join(x.name for x in self.artists)
+
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        else:
+            return hash(self.full_title)
+
+    def __str__(self):
+        return self.full_title
 
 
 @dataclass
@@ -210,7 +225,11 @@ class Playlist(BaseLibraryItem):
         if self.id:
             return hash(self.id)
         else:
-            return hash(self.name)
+            return hash(self.title)
+
+    @property
+    def title(self) -> str:
+        return self.name + " by " + (self.owner.name if self.owner else "Unknown")
 
     def __str__(self):
-        return self.name + " by " + (self.owner.name if self.owner else "Unknown")
+        return title
