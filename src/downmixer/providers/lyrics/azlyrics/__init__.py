@@ -3,6 +3,7 @@
 from typing import Optional
 
 import requests
+from requests.exceptions import ConnectionError, TooManyRedirects
 import logging
 from bs4 import BeautifulSoup, Comment, ResultSet
 
@@ -51,12 +52,12 @@ class AZLyricsProvider(BaseLyricsProvider):
     _name = "AZLyrics"
 
     def __init__(self, options: dict = None):
-        super().__init__({})
+        super().__init__(options)
         headers = {
             "Host": "www.azlyrics.com",
             "User-Agent": (
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/96.0.4664.110 Safari/537.36"
+                "(KHTML, like Gecko) Chrome/123.0.6312.86 Safari/537.36 /CefSharp Browser 90.0"
             ),
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.5",
@@ -86,7 +87,7 @@ class AZLyricsProvider(BaseLyricsProvider):
         try:
             self.session.get("https://www.azlyrics.com/")
             resp = self.session.get("https://www.azlyrics.com/geo.js")
-        except (requests.ConnectionError, requests.TooManyRedirects) as e:
+        except (ConnectionError, TooManyRedirects) as e:
             logger.warning("Failed to get x_code from AZLyrics", exc_info=e)
             return None
 
@@ -94,7 +95,7 @@ class AZLyricsProvider(BaseLyricsProvider):
         start_index = js_code.find('value"') + 9
         end_index = js_code[start_index:].find('");')
 
-        return js_code[start_index : start_index + end_index]
+        return js_code[start_index : start_index + end_index].strip()
 
     async def get_lyrics(self, search_result: LyricsSearchResult) -> Optional[str]:
         if self.x_code is None:
