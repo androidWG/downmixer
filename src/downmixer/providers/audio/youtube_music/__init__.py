@@ -156,7 +156,7 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
         # from spotDL
         self.client = ytmusicapi.YTMusic(auth=auth_headers, language="de")
 
-    async def search(self, song: Song) -> Optional[list[AudioSearchResult]]:
+    async def search(self, song: Song) -> list[AudioSearchResult] | Song:
         logger.info(f"Initializing search for song '{song.title}' with URI {song.id}")
         if song.isrc:
             query = song.isrc
@@ -169,7 +169,7 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
 
         if len(results) == 0:
             logger.warning("Search returned no results")
-            return None
+            return song
 
         result_objects = []
         for r in results:
