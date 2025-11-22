@@ -12,7 +12,12 @@ from downmixer import utils
 from downmixer.types import LoggerLike
 from downmixer.types.library import Playlist, ResourceType, Song
 from downmixer.types.processing import Download
-from downmixer.types.search import AudioSearchResult, LyricsSearchResult
+from downmixer.types.search import (
+    AudioSearchResult,
+    InfoSearchResult,
+    InfoSearchResultList,
+    LyricsSearchResult,
+)
 
 
 class BaseProvider:
@@ -126,6 +131,7 @@ class BaseLyricsProvider(BaseProvider):
         raise NotImplementedError
 
 
+# noinspection PyTypeChecker
 class BaseInfoProvider(BaseProvider):
     """Base class for all song info providers. Defines the interface that any song info provider in Downmixer should
     use.
@@ -154,17 +160,29 @@ class BaseInfoProvider(BaseProvider):
         pass
 
     def connect(self):
-        """"""
+        """Connects to the info provider. Should set the `connected` attribute to True if successful."""
         pass
 
-    def search(self, query: str) -> list[Song]:
-        """Searches for songs on the info provider platform.
+    def search(self, query: str) -> InfoSearchResultList:
+        """Searches for a query on the info provider and returns an `InfoSearchResultList` object.
 
         Args:
-            query (str): The search query string.
-
+            query: String containing the search query.
         Returns:
-            List of Song objects matching the search query.
+            InfoSearchResultList: Object containing the search results.
+        """
+        self._check_connection()
+
+        pass
+
+    def search_song(self, song: Song) -> list[InfoSearchResult]:
+        """Searches for a song on the info provider and returns a list of `InfoSearchResult` objects ordered by match,
+        highest to lowest.
+
+        Args:
+            song: Song object which will be searched.
+        Returns:
+            list[InfoSearchResult]: List containing the search results as `InfoSearchResult` objects.
         """
         self._check_connection()
 

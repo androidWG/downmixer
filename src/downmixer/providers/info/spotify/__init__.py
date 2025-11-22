@@ -9,9 +9,11 @@ from typing import Any, Callable, Optional
 import spotipy
 
 from downmixer import utils
+from downmixer.matching import match
 from downmixer.providers import BaseInfoProvider
-from downmixer.types.library import ResourceType
-from .library import SpotifyAlbum, SpotifyPlaylist, SpotifySong
+from downmixer.types.library import ResourceType, Song
+from downmixer.types.search import InfoSearchResult, InfoSearchResultList
+from .library import SpotifyAlbum, SpotifyArtist, SpotifyPlaylist, SpotifySong
 
 _logger = logging.getLogger("downmixer").getChild(__name__)
 
@@ -100,6 +102,76 @@ class SpotifyInfoProvider(BaseInfoProvider):
             raise e
 
         self.connected = True
+
+    def search_song(self, song: Song) -> list[InfoSearchResult]:
+        super().search_song(song)
+
+        if song.isrc:
+            query = f"isrc:{song.isrc}"
+        else:
+            query = f"track:{song.name} artist:{song.artists[0].name}{' album:' + song.album.name if song.album else ''}"
+
+        results = self.client.search(q=query, type="track", limit=50)
+        return sorted(
+            [
+                InfoSearchResult(
+                    provider=self.name,
+                    original=song,
+                    result=SpotifySong.from_provider(item),
+                    match=match(song, SpotifySong.from_provider(item)),
+                )
+                for item in results["tracks"]["items"]
+            ],
+            key=lambda x: x.match.sum,
+            reverse=True,
+        )
+
+    def search(
+        self,
+        query: str,
+        resource_types: list[ResourceType] = None,
+    ) -> InfoSearchResultList:
+        super().search(query)
+
+        if resource_types is None:
+            resource_types = [ResourceType.SONG]
+
+        types = []
+        for r in resource_types:
+            match r:
+                case ResourceType.SONG:
+                    types.append("track")
+                case ResourceType.ALBUM:
+                    types.append("album")
+                case ResourceType.PLAYLIST:
+                    types.append("playlist")
+                case ResourceType.ARTIST:
+                    types.append("artist")
+                case _:
+                    self.logger.debug(
+                        f"Unsupported resource type {r} for search, skipping"
+                    )
+
+        results = self.client.search(q=query, type=",".join(types), limit=50)
+        parsed_results = []
+        if results.get("tracks", None):
+            parsed_results.append(
+                *[SpotifySong.from_provider(i) for i in results["tracks"]["items"]]
+            )
+        if results.get("albums", None):
+            parsed_results.append(
+                *[SpotifyAlbum.from_provider(i) for i in results["tracks"]["items"]]
+            )
+        if results.get("playlists", None):
+            parsed_results.append(
+                *[SpotifyPlaylist.from_provider(i) for i in results["tracks"]["items"]]
+            )
+        if results.get("artists", None):
+            parsed_results.append(
+                *[SpotifyArtist.from_provider(i) for i in results["tracks"]["items"]]
+            )
+
+        return InfoSearchResultList(provider=self.name, results=parsed_results)
 
     def get_resource_type(self, value: str) -> ResourceType | None:
         """Get the resource type from a Spotify URL or URI.

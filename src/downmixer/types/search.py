@@ -43,14 +43,44 @@ class LyricsSearchResult:
 
 @dataclass
 class InfoSearchResult:
-    """Holds data about a result from a `BaseInfoProvider` instance.
+    """Holds data about a result from a `BaseInfoProvider` instance."""
+
+    provider: str
+    original: Song | Album | Artist | Playlist | User
+    result: Song | Album | Artist | Playlist | User
+    match: MatchResult | None = None
+
+
+@dataclass
+class InfoSearchResultList:
+    """Holds data about multiple results from a `BaseInfoProvider` instance.
 
     Should always contain a raw list, optionally parsed to the internal models."""
 
     provider: str
-    raw_list: dict
-    songs: list[Song] | None = None
-    artists: list[Artist] | None = None
-    playlists: list[Playlist] | None = None
-    albums: list[Album] | None = None
-    users: list[User] | None = None
+    results: list[Song | Album | Artist | Playlist | User]
+
+    @property
+    def songs(self) -> list[Song] | None:
+        parsed = [x for x in self.results if isinstance(x, Song)]
+        return parsed
+
+    @property
+    def albums(self) -> list[Album] | None:
+        parsed = [x for x in self.results if isinstance(x, Album)]
+        return parsed
+
+    @property
+    def artists(self) -> list[Artist] | None:
+        parsed = [x for x in self.results if isinstance(x, Artist)]
+        return parsed
+
+    @property
+    def playlists(self) -> list[Playlist] | None:
+        parsed = [x for x in self.results if isinstance(x, Playlist)]
+        return parsed
+
+    @property
+    def users(self) -> list[User] | None:
+        parsed = [x for x in self.results if isinstance(x, User)]
+        return parsed
