@@ -49,4 +49,4 @@ def ease(x: float) -> float:
     Returns:
         y (float): The value placed in the curve.
     """
-    return 1 - (4 * x * x * x) if x < 0.5 else ((-2 * x + 2) ** 3) / 2
+    return 1 - (4.8 * x * x)

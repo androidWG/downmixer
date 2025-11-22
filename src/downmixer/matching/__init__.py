@@ -1,8 +1,8 @@
 """Classes and methods to easily compare the compatibility of a result with a song being matched. Uses fuzzy string
 comparison with the [RapidFuzz package](https://github.com/maxbachmann/RapidFuzz).
 
-Matching is done individually on song name, primary artist, other artists, album name, and length - artist matches are
-calculated down to a single score value (scores go from 0 to 100). Therefore, the sum can be a range of 0 to 400.
+Matching is done individually on song name, title, primary artist, other artists, album name, and length - artist matches are
+calculated down to a single score value (scores go from 0 to 100). Therefore, the sum can be a range of 0 to 500.
 """
 
 from __future__ import annotations
@@ -19,28 +19,28 @@ from downmixer.library import Artist, Song
 
 class MatchQuality(Enum):
     """Thresholds to consider when getting the quality of a match. Values are based on the sum of all matches - if
-    all are perfect, equals to 400.
+    all are perfect, equals to 500.
 
-    ## Perfect (score equals 400)
+    ## Perfect (score equals 500)
     Both songs are exactly the same.
 
-    ## Great (score over 390)
+    ## Great (score over 475)
     Extremely likely songs are the same. Different platforms usually have small discrepancies in the matching value.
 
-    ## Good (score over 280)
+    ## Good (score over 400)
     Likely a different version of the same song, like a live version for example.
 
-    ## Mediocre (score over 150)
+    ## Mediocre (score over 300)
     Probably a cover from another artist or something else from the same artist.
 
-    ## Bad (score equals 0)
+    ## Bad (score over 0)
     Not the same song.
     """
 
-    PERFECT = 400
-    GREAT = 390
-    GOOD = 280
-    MEDIOCRE = 150
+    PERFECT = 500
+    GREAT = 475
+    GOOD = 400
+    MEDIOCRE = 300
     BAD = 0
 
 
@@ -50,7 +50,9 @@ class MatchResult:
 
     method: str
     name_match: float
+    title_match: float
     artists_match: list[Tuple[Artist, float]]
+    result_artists_matches: list[Tuple[Artist, float]]
     album_match: float
     length_match: float
 
@@ -70,16 +72,20 @@ class MatchResult:
     def artists_match_avg(self) -> float:
         """Averages the match score of the list of artists. Returns zero if list is empty."""
         match_values = [x[1] for x in self.artists_match]
-        if len(match_values) == 0:
+        result_match_values = [x[1] for x in self.result_artists_matches]
+        if len(match_values) == 0 and len(result_match_values) == 0:
             return 0.0
         else:
-            return sum(match_values) / len(self.artists_match)
+            return (sum(match_values) + sum(result_match_values)) / (
+                len(self.artists_match) + len(self.result_artists_matches)
+            )
 
     @property
     def sum(self) -> float:
         """Sums all matches (uses average artist match value). Maximum value is 400."""
         return (
             self.name_match
+            + self.title_match
             + self.artists_match_avg
             + self.album_match
             + self.length_match
@@ -116,26 +122,34 @@ def match(original_song: Song, result_song: Song) -> MatchResult:
     result_slug = result_song.slug()
 
     name_match = _match_simple(song_slug.name, result_slug.name)
-    artists_matches = _match_artist_list(song_slug, result_slug)
+    title_match = _match_simple(song_slug.title, result_slug.title)
+    artists_matches, result_artists_matches = _match_artist_list(song_slug, result_slug)
     if result_slug.album is not None:
         album_match = _match_simple(song_slug.album.name, result_slug.album.name)
     else:
-        album_match = 0.0
+        album_match = 50.0
     length_match = _match_length(original_song.duration, result_song.duration)
 
     return MatchResult(
-        method="WRatio",
+        method="QRatio",
         name_match=name_match,
+        title_match=title_match,
         artists_match=artists_matches,
+        result_artists_matches=result_artists_matches,
         album_match=album_match,
         length_match=length_match,
     )
 
 
-def _match_simple(str1: str, str2: str | None) -> float:
+def _match_simple(str1: str | None, str2: str | None) -> float:
     """Calculates match score for two strings. The second string can be None and will be treated as empty if such."""
+    if str1 is None and str2 is None:
+        raise ValueError("Both strings cannot be None")
+
     try:
-        result = fuzz.WRatio(str1, str2 if str2 is not None else "")
+        result = fuzz.QRatio(
+            str1 if str1 is not None else "", str2 if str2 is not None else ""
+        )
         match_value = result
     except ValueError:
         match_value = 0.0
@@ -143,13 +157,13 @@ def _match_simple(str1: str, str2: str | None) -> float:
 
 
 def _match_artist_list(
-    slug_song: Song, slug_result: Song
-) -> list[Tuple[Artist, float]]:
+    song: Song, result: Song
+) -> Tuple[list[Tuple[Artist, float]], list[Tuple[Artist, float]]]:
     """Uses _match_simple to calculate match score of all the artists from a song."""
     artist_matches = []
-    for artist in slug_song.artists:
+    for artist in song.artists:
         highest_ratio: Tuple[Optional[Artist], float] = (None, -1.0)
-        for result_artist in slug_result.artists:
+        for result_artist in result.artists:
             ratio = _match_simple(artist.name, result_artist.name)
             if ratio > highest_ratio[1]:
                 highest_ratio = (artist, ratio)
@@ -157,7 +171,18 @@ def _match_artist_list(
         if highest_ratio[0] is not None:
             artist_matches.append(highest_ratio)
 
-    return artist_matches
+    result_artist_matches = []
+    for result_artist in result.artists:
+        highest_ratio: Tuple[Optional[Artist], float] = (None, -1.0)
+        for artist in song.artists:
+            ratio = _match_simple(artist.name, result_artist.name)
+            if ratio > highest_ratio[1]:
+                highest_ratio = (result_artist, ratio)
+
+        if highest_ratio[0] is not None:
+            result_artist_matches.append(highest_ratio)
+
+    return artist_matches, result_artist_matches
 
 
 def _match_length(len1: float, len2: float, ceiling: int = 120):
@@ -166,4 +191,4 @@ def _match_length(len1: float, len2: float, ceiling: int = 120):
     """
     x = downmixer.matching.utils.remap(abs(len1 - len2), 0, ceiling, 0, 1)
     y = downmixer.matching.utils.ease(x) * 100
-    return max(min(100, int(y)), 0)
+    return max(min(100, round(y)), 0)
