@@ -5,7 +5,7 @@ from typing import Any, Optional
 from urllib.request import urlopen
 
 import mutagen
-
+from mutagen.easyid3 import EasyID3
 # noinspection PyProtectedMember
 from mutagen.id3 import APIC, USLT, ID3
 
@@ -14,14 +14,15 @@ from downmixer.providers import Download
 logger = logging.getLogger("downmixer").getChild(__name__)
 
 
-def tag_download(download: Download):
+def tag_download(download: Download, custom_tags: dict[str, str] | None = None):
     """Tag the Download with metadata from its `song` attribute, overriding existing metadata.
 
     Args:
         download (Download): Downloaded file to be tagged with song data.
+        custom_tags (dict[str, str] | None): Dictionary of custom tags to add to the file.
     """
     logger.info(f"Tagging file {download.filename}")
-    _save_easy_tag(download)
+    _save_easy_tag(download, custom_tags=custom_tags)
 
     has_cover = (
         download.song.album.cover is not None and len(download.song.album.cover) != 0
@@ -30,7 +31,7 @@ def tag_download(download: Download):
         _save_advanced_tag(download, has_cover)
 
 
-def _save_easy_tag(download: Download):
+def _save_easy_tag(download: Download, custom_tags: dict[str, str] | None = None):
     easy_id3 = mutagen.File(download.filename, easy=True)
 
     logger.debug("Deleting old tag information")
@@ -51,11 +52,17 @@ def _save_easy_tag(download: Download):
     ]
     # TODO: include all tags possible here, grab them from youtube/spotify if needed
 
+    if custom_tags:
+        logger.debug("Adding custom tags")
+        for key, value in custom_tags.items():
+            EasyID3.RegisterTXXXKey(key, value)
+            easy_id3[key] = value
+
     logger.info("Saving EasyID3 data to file")
     easy_id3.save()
 
 
-def _save_advanced_tag(download: Download, has_cover):
+def _save_advanced_tag(download: Download, has_cover: bool):
     id3 = ID3(download.filename)
     if download.song.lyrics:
         logger.debug("Adding lyrics")
