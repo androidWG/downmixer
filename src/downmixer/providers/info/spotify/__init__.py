@@ -34,6 +34,8 @@ def _get_all(func, limit=50, *args, **kwargs):
 
 
 class SpotifyInfoProvider(BaseInfoProvider):
+    _name = "Spotify"
+
     def __init__(self, options: dict = None):
         default_options = {
             "auth": {

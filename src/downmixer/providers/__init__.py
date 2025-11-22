@@ -109,7 +109,7 @@ class BaseAudioProvider:
     Base class for all audio providers. Defines the interface that any audio provider in Downmixer should use.
     """
 
-    provider_name = ""
+    _name = ""
 
     def __init__(self, options: dict = None):
         """Initializes the provider.
@@ -120,7 +120,15 @@ class BaseAudioProvider:
         """
         self.options = options
 
-    async def search(self, song: Song) -> Optional[list[AudioSearchResult]]:
+    @property
+    def name(self) -> str:
+        return self._name
+
+    @property
+    def sanitized_name(self, separator: str = "-") -> str:
+        return self.name.lower().replace(" ", separator)
+
+    async def search(self, song: Song) -> list[AudioSearchResult] | Song:
         """Retrieves search results as list of `AudioSearchResult` objects ordered by match, highest to lowest.
         Can return None if a problem occurs.
 
@@ -152,7 +160,7 @@ class BaseLyricsProvider:
     Base class for all lyrics providers. Defines the interface that any lyrics provider in Downmixer should use.
     """
 
-    provider_name = ""
+    _name = ""
 
     def __init__(self, options: dict = None):
         """Initializes the provider.
@@ -162,6 +170,14 @@ class BaseLyricsProvider:
                 available options.
         """
         self.options = options
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    @property
+    def sanitized_name(self, separator: str = "-") -> str:
+        return self.name.lower().replace(" ", separator)
 
     async def search(self, song: Song) -> Optional[list[LyricsSearchResult]]:
         """Retrieves search results as list of `LyricsSearchResult` objects ordered by match, highest to lowest.
@@ -200,6 +216,7 @@ class BaseInfoProvider:
     Deezer, Apple Music, etc. Used to get the user's library and read the data of that song on said platform.
     """
 
+    _name = ""
     connected = False
 
     def __init__(self, options: dict = None):
@@ -210,6 +227,14 @@ class BaseInfoProvider:
                 available options.
         """
         self.options = options
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    @property
+    def sanitized_name(self, separator: str = "-") -> str:
+        return self.name.lower().replace(" ", separator)
 
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
         pass

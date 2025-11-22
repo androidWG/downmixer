@@ -138,7 +138,7 @@ async def _run_in_loop(func: Callable, kwargs: dict) -> Any:
 
 
 class YouTubeMusicAudioProvider(BaseAudioProvider):
-    provider_name = "youtube-music"
+    _name = "YouTube Music"
 
     def __init__(self, options: dict = None):
         default_options = {"encoding": "UTF-8", "format": "bestaudio"}

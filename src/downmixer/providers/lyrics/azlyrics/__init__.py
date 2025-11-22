@@ -43,7 +43,7 @@ def search_result_from_azlyrics(
 
 
 class AZLyricsProvider(BaseLyricsProvider):
-    provider_name = "azlyrics"
+    _name = "AZLyrics"
 
     def __init__(self, options: dict = None):
         super().__init__({})
