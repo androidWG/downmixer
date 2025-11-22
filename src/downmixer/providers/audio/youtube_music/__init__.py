@@ -145,8 +145,8 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
 
     def __init__(self, options: dict = None):
         default_options = {"encoding": "UTF-8", "format": "bestaudio"}
-        options = utils.merge_dicts_with_priority(default_options, options)
-        super().__init__(options)
+        merged_options = utils.merge_dicts_with_priority(default_options, options)
+        super().__init__(merged_options)
 
         self.youtube_dl = yt_dlp.YoutubeDL(self.options)
         logger.debug(f"Initialized YoutubeDL client with options: {self.options}")
