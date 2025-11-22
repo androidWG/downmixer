@@ -36,6 +36,7 @@ class Converter:
         ffmpeg = (
             FFmpeg()
             .option("vn")
+            .option("y")
             .input(str(self.download.filename))
             .output(output, {"b:a": self.bitrate})
         )
