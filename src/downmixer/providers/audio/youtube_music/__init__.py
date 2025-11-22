@@ -151,20 +151,24 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
     _name = "YouTube Music"
 
     def __init__(self, options: dict = None):
-        default_options = {"encoding": "UTF-8", "format": "bestaudio"}
+        default_options = {
+            "encoding": "UTF-8",
+            "format": "bestaudio",
+            "continuedl": True,
+            "retries": 10,
+        }
         merged_options = utils.merge_dicts_with_priority(default_options, options)
         super().__init__(merged_options)
 
-        self.youtube_dl = yt_dlp.YoutubeDL(self.options)
+        self.youtube_dl = YoutubeDL(self.options)
         logger.debug(f"Initialized YoutubeDL client with options: {self.options}")
 
-        auth_headers = _get_auth_headers(self.youtube_dl.cookiejar)
-
-        # TODO: Some testing relating to this ⬇️
         # For some reason some songs like 70tjloUDVlGYkapPPTWRxU weren't found via ISRC if the language param was not
         # specified 🤷🏻‍♀️. Selecting English bought a completely fucked up result too. I copied "de" (aka German)
         # from spotDL
-        self.client = ytmusicapi.YTMusic(auth=auth_headers, language="de")
+        self.client = ytmusicapi.YTMusic(
+            language="de"
+        )  # TODO: add YTMusic authentication
 
     async def search(self, song: Song) -> list[AudioSearchResult] | Song:
         logger.info(f"Initializing search for song '{song.title}' with URI {song.id}")
