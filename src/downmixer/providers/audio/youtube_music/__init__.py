@@ -89,8 +89,8 @@ def search_result_from_ytmusic(
     """
     return AudioSearchResult(
         provider="ytmusic",
-        _original_song=original_song,
-        _result_song=result_song,
+        original_song=original_song,
+        result_song=result_song,
         match=matching.match(original_song, result_song),
         download_url=result_song.url,
     )

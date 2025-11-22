@@ -30,8 +30,8 @@ class AudioSearchResult:
     provider: str
     match: MatchResult
     download_url: str
-    _original_song: Song
-    _result_song: Song
+    original_song: Song
+    result_song: Song
 
     @property
     def song(self) -> Song:
@@ -42,9 +42,9 @@ class AudioSearchResult:
             song (Song): The appropriate song object.
         """
         if self.match.quality == MatchQuality.PERFECT or self.match.quality.GREAT:
-            return self._original_song
+            return self.original_song
         else:
-            return self._result_song
+            return self.result_song
 
 
 @dataclass
@@ -95,8 +95,8 @@ class Download(AudioSearchResult):
         return cls(
             provider=parent.provider,
             match=parent.match,
-            _result_song=parent._result_song,
-            _original_song=parent._original_song,
+            result_song=parent.result_song,
+            original_song=parent.original_song,
             download_url=parent.download_url,
             filename=filename,
             bitrate=bitrate,
