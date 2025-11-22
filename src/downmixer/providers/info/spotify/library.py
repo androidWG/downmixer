@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from downmixer.library import Album, Artist, Song, Playlist, BaseLibraryUser
+from downmixer.types.library import Album, Artist, Playlist, Song, User
 
 
 class SpotifyArtist(Artist):
@@ -179,7 +179,7 @@ class SpotifyPlaylist(Playlist):
         )
 
 
-class SpotifyUser(BaseLibraryUser):
+class SpotifyUser(User):
     """Represents a Spotify user, converted to the internal model."""
 
     @classmethod

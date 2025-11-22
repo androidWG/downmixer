@@ -6,11 +6,10 @@ from urllib.request import urlopen
 
 import mutagen
 from mutagen.easyid3 import EasyID3
-
 # noinspection PyProtectedMember
-from mutagen.id3 import APIC, USLT, ID3
+from mutagen.id3 import APIC, ID3, USLT
 
-from downmixer.providers import Download
+from downmixer.types.processing import Download
 
 logger = logging.getLogger("downmixer").getChild(__name__)
 

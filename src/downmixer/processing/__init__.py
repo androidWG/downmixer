@@ -10,12 +10,8 @@ from typing import Type
 
 from downmixer.file_tools import tag, utils
 from downmixer.file_tools.convert import Converter
-from downmixer.providers import (
-    Download,
-    BaseInfoProvider,
-    BaseAudioProvider,
-    BaseLyricsProvider,
-)
+from downmixer.providers import BaseAudioProvider, BaseInfoProvider, BaseLyricsProvider
+from downmixer.types.processing import Download
 
 logger = logging.getLogger("downmixer").getChild(__name__)
 

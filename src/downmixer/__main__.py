@@ -7,9 +7,8 @@ import tempfile
 import time
 from pathlib import Path
 
-from downmixer import processing, log
-from downmixer import providers
-from downmixer.providers import ResourceType
+from downmixer import log, processing, providers
+from downmixer.types.library import ResourceType
 
 logger = logging.getLogger("downmixer").getChild(__name__)
 

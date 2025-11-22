@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Tuple, Optional
+from typing import Optional, Tuple
 
 from rapidfuzz import fuzz
 
 import downmixer.matching.utils
-from downmixer.library import Artist, Song
+from downmixer.types.library import Artist, Song
 
 
 class MatchQuality(Enum):

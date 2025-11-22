@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Optional, Any, Callable
+from typing import Any, Callable, Optional
 
 import spotipy
 
 from downmixer import utils
-from downmixer.providers import BaseInfoProvider, ResourceType
-from .library import SpotifySong, SpotifyPlaylist, SpotifyAlbum
+from downmixer.providers import BaseInfoProvider
+from downmixer.types.library import ResourceType
+from .library import SpotifyAlbum, SpotifyPlaylist, SpotifySong
 
 logger = logging.getLogger("downmixer").getChild(__name__)
 
@@ -59,7 +60,7 @@ class SpotifyInfoProvider(BaseInfoProvider):
 
     def __init__(
         self,
-        options: Optional[dict] = {},
+        options=None,
         auth_class: (
             spotipy.SpotifyOAuth
             | spotipy.SpotifyClientCredentials
@@ -74,6 +75,8 @@ class SpotifyInfoProvider(BaseInfoProvider):
             auth_class: The authentication class to use. Defaults to `spotipy.SpotifyOAuth`. Other options are `spotipy.SpotifyClientCredentials` and `spotipy.SpotifyImplicitGrant`. This variable is passed directly to the spotipy client with the `auth_manager` parameter. See [here](https://spotipy.readthedocs.io/en/latest/#authorization-code-flow) for more information.
             auth_options: dict of options to pass to the authentication class. See the respective spotipy documentation for all available options: [SpotifyOAuth](https://spotipy.readthedocs.io/en/latest/#spotipy.oauth2.SpotifyOAuth), [SpotifyClientCredentials](https://spotipy.readthedocs.io/en/latest/#spotipy.oauth2.SpotifyClientCredentials), [SpotifyImplicitGrant](https://spotipy.readthedocs.io/en/latest/#spotipy.oauth2.SpotifyImplicitGrant).
         """
+        if options is None:
+            options = {}
         default_auth_options = {
             "scope": "user-library-read,user-follow-read,playlist-read-private,playlist-read-collaborative"
         }

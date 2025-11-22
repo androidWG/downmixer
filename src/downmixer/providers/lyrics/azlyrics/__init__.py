@@ -1,15 +1,16 @@
 """Interface for fetching lyrics from AZLyrics."""
 
+import logging
 from typing import Optional
 
 import requests
-from requests.exceptions import ConnectionError, TooManyRedirects
-import logging
 from bs4 import BeautifulSoup, Comment, ResultSet
+from requests.exceptions import ConnectionError, TooManyRedirects
 
 from downmixer import matching
-from downmixer.library import Song, Artist
-from downmixer.providers import BaseLyricsProvider, LyricsSearchResult
+from downmixer.providers import BaseLyricsProvider
+from downmixer.types.library import Artist, Song
+from downmixer.types.processing import LyricsSearchResult
 
 COPYRIGHT_DISCLAIMER = (
     "Usage of azlyrics.com content by any third-party lyrics provider is prohibited by our "

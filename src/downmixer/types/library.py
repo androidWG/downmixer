@@ -1,8 +1,10 @@
 """Data classes to hold standardized metadata about songs, artists, and albums."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional, Any
+from typing import Any, Optional
 
 from slugify import slugify
 
@@ -13,8 +15,18 @@ class AlbumType(Enum):
     COMPILATION = 3
 
 
+class ResourceType(Enum):
+    """Enum representing the type of resource being handled."""
+
+    SONG = 1
+    ALBUM = 2
+    ARTIST = 3
+    PLAYLIST = 4
+    USER = 5
+
+
 @dataclass
-class BaseLibraryUser:
+class User:
     """Base class for a user of a music library."""
 
     id: str = None
@@ -38,12 +50,11 @@ class BaseLibraryUser:
         else:
             return hash(self.name)
 
+    def __str__(self):
+        return f"{self.name} ({self.id})" if self.name else self.id
+
 
 class BaseLibraryItem:
-    """Base class for library items containing standard methods to easily create class instances from the Spotify
-    API. Child classes of this class must be
-    [implemented in all info providers.](../providers/library.py file.md)
-    """
 
     @classmethod
     def from_provider(cls, data: Any, extra_data: dict = None):
@@ -352,7 +363,7 @@ class Playlist(BaseLibraryItem):
     images: Optional[list[dict]] = None
     id: Optional[str] = None
     url: Optional[str] = None
-    owner: Optional[BaseLibraryUser] = None
+    owner: Optional[User] = None
 
     def __hash__(self):
         if self.id:

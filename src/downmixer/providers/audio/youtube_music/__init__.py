@@ -8,15 +8,16 @@ import json
 import logging
 from http.cookiejar import CookieJar
 from pathlib import Path
-from typing import Optional, Any, Callable
+from typing import Any, Callable, Optional
 
 import ytmusicapi
 from yt_dlp import YoutubeDL
 
 from downmixer import matching, utils
 from downmixer.file_tools import AudioCodecs
-from downmixer.library import Artist, Album, Song
-from downmixer.providers import BaseAudioProvider, AudioSearchResult, Download
+from downmixer.providers import BaseAudioProvider
+from downmixer.types.library import Album, Artist, Song
+from downmixer.types.processing import AudioSearchResult, Download
 
 logger = logging.getLogger("downmixer").getChild(__name__)
 
