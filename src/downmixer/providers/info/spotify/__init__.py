@@ -1,8 +1,10 @@
+"""Spotify info provider using `spotipy`"""
+
 from __future__ import annotations
 
 import logging
 import re
-from typing import Optional
+from typing import Optional, Any, Callable
 
 import spotipy
 
@@ -20,7 +22,18 @@ resource_type_map = {
 }
 
 
-def _get_all(func, limit=50, *args, **kwargs):
+def _get_all(func: Callable, limit: int = 50, *args, **kwargs) -> list[Any]:
+    """Helpers function to get all items from a paginated Spotify API endpoint.
+
+    Args:
+        func: The function mapping to an API endpoint to get the items. This function must accept `limit` and `offset` parameters.
+        limit: Item limit per request. Defaults to 50, which is the maximum for most endpoints.
+        *args: Args to pass to the function.
+        **kwargs: Keyword args to pass to the function.
+
+    Returns:
+        list[Any]: List of all items returned by the endpoint.
+    """
     counter = 0
     next_url = ""
     items = []
@@ -35,6 +48,13 @@ def _get_all(func, limit=50, *args, **kwargs):
 
 
 class SpotifyInfoProvider(BaseInfoProvider):
+    """
+    Spotify information provider using the Spotipy API.
+
+    This class allows retrieving information about songs, albums, playlists, and artists from Spotify.
+    It handles authentication via different methods supported by Spotipy.
+    """
+
     _name = "Spotify"
 
     def __init__(
@@ -47,7 +67,7 @@ class SpotifyInfoProvider(BaseInfoProvider):
         ) = spotipy.SpotifyOAuth,
         auth_options: Optional[dict] = None,
     ):
-        """Intializes the SpotifyInfoProvide and the Spotipy client. This will prompt the user to authenticate if necessary.
+        """Intializes the SpotifyInfoProvider and the Spotipy client. This will prompt the user to authenticate if necessary.
 
         Args:
             options: dict of options to directly pass to the spotipy client. See the [spotipy documentation](https://spotipy.readthedocs.io/en/latest/#spotipy.client.Spotify.__init__) for all available options.
@@ -76,6 +96,14 @@ class SpotifyInfoProvider(BaseInfoProvider):
         self.connected = True
 
     def get_resource_type(self, value: str) -> ResourceType | None:
+        """Get the resource type from a Spotify URL or URI.
+
+        Args:
+            value (str): The Spotify URL or URI.
+
+        Returns:
+            ResourceType | None: The detected resource type, or None if not found.
+        """
         if not self.check_valid_url(value):
             return None
 
@@ -90,6 +118,15 @@ class SpotifyInfoProvider(BaseInfoProvider):
             ]
 
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
+        """Check if a URL is a valid Spotify resource URL for the given types.
+
+        Args:
+            url (str): The URL to check.
+            type_filter (list[ResourceType], optional): List of resource types to check against. Defaults to all types.
+
+        Returns:
+            bool: True if the URL is valid for the given types, False otherwise.
+        """
         if type_filter is None:
             type_filter = [e for e in ResourceType]
 
@@ -101,12 +138,28 @@ class SpotifyInfoProvider(BaseInfoProvider):
         return False
 
     def get_song(self, track_id: str) -> SpotifySong:
+        """Retrieve a song from Spotify by its track ID.
+
+        Args:
+            track_id (str): The Spotify track ID or URI.
+
+        Returns:
+            SpotifySong: The song object corresponding to the track ID.
+        """
         super().get_song(track_id)
 
         result = self.client.track(track_id)
         return SpotifySong.from_provider(result)
 
     def get_all_playlist_songs(self, playlist_id: str) -> list[SpotifySong]:
+        """Retrieve all songs from a Spotify playlist or album.
+
+        Args:
+            playlist_id (str): The Spotify playlist or album ID or URI.
+
+        Returns:
+            list[SpotifySong]: List of all songs in the playlist or album.
+        """
         super().get_all_playlist_songs(playlist_id)
 
         if self.check_valid_url(playlist_id, [ResourceType.PLAYLIST]):
@@ -122,18 +175,33 @@ class SpotifyInfoProvider(BaseInfoProvider):
             )
 
     def get_all_user_playlists(self) -> list[SpotifyPlaylist]:
+        """Retrieve all playlists for the current Spotify user.
+
+        Returns:
+            list[SpotifyPlaylist]: List of all user playlists.
+        """
         super().get_all_user_playlists()
 
         results = _get_all(self.client.current_user_playlists)
         return SpotifyPlaylist.from_provider_list(results)
 
     def get_all_user_albums(self) -> list[SpotifyAlbum]:
+        """Retrieve all saved albums for the current Spotify user.
+
+        Returns:
+            list[SpotifyAlbum]: List of all user albums.
+        """
         super().get_all_user_albums()
 
         results = _get_all(self.client.current_user_saved_albums, limit=50)
         return SpotifyAlbum.from_provider_list(results)
 
     def get_all_user_songs(self) -> list[SpotifySong]:
+        """Retrieve all saved songs for the current Spotify user.
+
+        Returns:
+            list[SpotifySong]: List of all user saved songs.
+        """
         super().get_all_user_songs()
 
         results = _get_all(self.client.current_user_saved_tracks, limit=50)

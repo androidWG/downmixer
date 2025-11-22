@@ -1,3 +1,5 @@
+"""YouTube Music audio provider module, using `yt-dlp` and `ytmusicapi`."""
+
 from __future__ import annotations
 
 import asyncio
@@ -141,6 +143,12 @@ async def _run_in_loop(func: Callable, kwargs: dict) -> Any:
 
 
 class YouTubeMusicAudioProvider(BaseAudioProvider):
+    """Audio provider for YouTube Music using `yt-dlp` and `ytmusicapi`.
+
+    This class enables searching for and downloading audio tracks from YouTube Music.
+    It leverages `yt-dlp` for downloading and `ytmusicapi` for searching and metadata retrieval.
+    """
+
     _name = "YouTube Music"
 
     def __init__(self, options: dict = None):

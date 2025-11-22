@@ -1,3 +1,5 @@
+"""Interface for fetching lyrics from AZLyrics."""
+
 from typing import Optional
 
 import requests

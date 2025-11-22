@@ -1,13 +1,26 @@
+"""This module provides classes and methods to convert Spotify API data into internal library models."""
+
 from typing import Any
 
 from downmixer.library import Album, Artist, Song, Playlist, BaseLibraryUser
 
 
 class SpotifyArtist(Artist):
+    """Represents an artist from Spotify, converted to the internal model."""
+
     @classmethod
     def from_provider(
         cls, data: dict[str, Any], extra_data: dict[str, Any] = None
     ) -> "SpotifyArtist":
+        """Create a SpotifyArtist instance from Spotify API data.
+
+        Args:
+            data (dict[str, Any]): The Spotify API artist data.
+            extra_data (dict[str, Any], optional): Additional data for conversion. Defaults to None.
+
+        Returns:
+            SpotifyArtist: The converted artist instance.
+        """
         return cls(
             name=data["name"],
             images=data["images"] if "images" in data.keys() else None,
@@ -17,12 +30,38 @@ class SpotifyArtist(Artist):
             url=data["external_urls"]["spotify"],
         )
 
+    @classmethod
+    def from_provider_list(
+        cls, data: list[dict[str, Any]], extra_data: dict[str, Any] = None
+    ) -> list["SpotifyArtist"]:
+        """Convert a list of Spotify API artist data to SpotifyArtist instances.
+
+        Args:
+            data (list[dict[str, Any]]): List of Spotify API artist data.
+            extra_data (dict[str, Any], optional): Additional data for conversion. Defaults to None.
+
+        Returns:
+            list[SpotifyArtist]: List of converted artist instances.
+        """
+        return [cls.from_provider(x, extra_data) for x in data]
+
 
 class SpotifyAlbum(Album):
+    """Represents an album from Spotify, converted to the internal model."""
+
     @classmethod
     def from_provider(
         cls, data: dict[str, Any], extra_data: dict[str, Any] = None
     ) -> "SpotifyAlbum":
+        """Create a SpotifyAlbum instance from Spotify API data.
+
+        Args:
+            data (dict[str, Any]): The Spotify API album data.
+            extra_data (dict[str, Any], optional): Additional data for conversion. Defaults to None.
+
+        Returns:
+            SpotifyAlbum: The converted album instance.
+        """
         return cls(
             available_markets=data["available_markets"],
             name=data["name"],
@@ -43,10 +82,24 @@ class SpotifyAlbum(Album):
 
 
 class SpotifySong(Song):
+    """Represents a song from Spotify, converted to the internal model."""
+
     @classmethod
     def from_provider(
         cls, data: dict[str, Any], extra_data: dict[str, Any] = None
     ) -> "SpotifySong":
+        """Create a SpotifySong instance from Spotify API data.
+
+        Args:
+            data (dict[str, Any]): The Spotify API track data.
+            extra_data (dict[str, Any], optional): Additional data for conversion. Defaults to None.
+
+        Returns:
+            SpotifySong: The converted song instance.
+
+        Raises:
+            ValueError: If data is None.
+        """
         if data is None:
             raise ValueError("Data cannot be None")
         elif "album" in data.keys():
@@ -80,7 +133,15 @@ class SpotifySong(Song):
     def from_provider_list(
         cls, data: list[dict], extra_data: dict[str, Any] = None
     ) -> list["SpotifySong"]:
-        """Takes in a list of tracks from the Spotify API and returns a list of SpotifySongs."""
+        """Convert a list of Spotify API track data to SpotifySong instances.
+
+        Args:
+            data (list[dict]): List of Spotify API track data.
+            extra_data (dict[str, Any], optional): Additional data for conversion. Defaults to None.
+
+        Returns:
+            list[SpotifySong]: List of converted song instances.
+        """
         try:
             return [cls.from_provider(x["track"], extra_data) for x in data]
         except (KeyError, ValueError):
@@ -88,10 +149,21 @@ class SpotifySong(Song):
 
 
 class SpotifyPlaylist(Playlist):
+    """Represents a playlist from Spotify, converted to the internal model."""
+
     @classmethod
     def from_provider(
         cls, data: dict[str, Any], extra_data: dict[str, Any] = None
     ) -> "SpotifyPlaylist":
+        """Create a SpotifyPlaylist instance from Spotify API data.
+
+        Args:
+            data (dict[str, Any]): The Spotify API playlist data.
+            extra_data (dict[str, Any], optional): Additional data for conversion. Defaults to None.
+
+        Returns:
+            SpotifyPlaylist: The converted playlist instance.
+        """
         return cls(
             name=data["name"],
             description=data["description"],
@@ -108,8 +180,18 @@ class SpotifyPlaylist(Playlist):
 
 
 class SpotifyUser(BaseLibraryUser):
+    """Represents a Spotify user, converted to the internal model."""
+
     @classmethod
     def from_provider(cls, data: dict[str, Any]) -> "SpotifyUser":
+        """Create a SpotifyUser instance from Spotify API data.
+
+        Args:
+            data (dict[str, Any]): The Spotify API user data.
+
+        Returns:
+            SpotifyUser: The converted user instance.
+        """
         return cls(
             name=data["display_name"] if data["display_name"] else None,
             id=data["id"],

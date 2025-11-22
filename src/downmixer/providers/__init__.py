@@ -16,6 +16,8 @@ from downmixer.matching import MatchResult, MatchQuality
 
 
 class ResourceType(Enum):
+    """Enum representing the type of resource being handled."""
+
     SONG = 1
     ALBUM = 2
     ARTIST = 3
@@ -111,11 +113,11 @@ class BaseProvider:
 
     _name = ""
 
-    def __init__(self, options: dict = None):
+    def __init__(self, options: Optional[dict] = None):
         """Initializes the provider.
 
         Args:
-            options (dict): Dictionary of options to pass to the provider. See documentation for each provider for
+            options: Dictionary of options to pass to the provider. See documentation for each provider for
                 available options.
         """
         self.options = options
@@ -295,6 +297,8 @@ class BaseInfoProvider(BaseProvider):
 
 # noinspection PyTypeChecker
 class NotConnectedException(Exception):
+    """Exception raised when trying to use an info provider without being connected."""
+
     pass
 
 
