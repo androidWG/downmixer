@@ -13,7 +13,7 @@ logger = logging.getLogger("downmixer").getChild(__name__)
 
 class Converter:
     def __init__(
-        self, download: Download, format: Format = Format.MP3, bitrate: str = "320k"
+        self, download: Download, format: Format = Format.MP3, bitrate: str = "256k"
     ):
         """Holds information for FFmpeg to convert a download. By default, uses MP3 output format and 320kbps bitrate.
 
