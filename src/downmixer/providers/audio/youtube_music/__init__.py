@@ -176,7 +176,9 @@ class YouTubeMusicAudioProvider(BaseAudioProvider):
 
         # TODO: redo search if ISRC isn't found
         logger.debug(f"Searching query '{query}'")
-        results = self.client.search(query, filter="songs", ignore_spelling=True)
+        results = await _run_in_loop(
+            self.client.search, query=query, filter="songs", ignore_spelling=True
+        )
 
         if len(results) == 0:
             logger.warning("Search returned no results")
