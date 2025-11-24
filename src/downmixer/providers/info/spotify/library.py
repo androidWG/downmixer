@@ -1,4 +1,4 @@
-"""This module provides classes and methods to convert Spotify API data into internal library models."""
+"""This module provides adapter child classes that convert Spotify API data into the internal data models used by Downmixer. Note that the return values of the `from_provider` and `from_provider_list` methods are instances of the internal models, not the adapter classes themselves."""
 
 from typing import Any
 
@@ -11,7 +11,7 @@ class SpotifyArtist(Artist):
     @classmethod
     def from_provider(
         cls, data: dict[str, Any], extra_data: dict[str, Any] = None
-    ) -> "SpotifyArtist":
+    ) -> "Artist":
         """Create a SpotifyArtist instance from Spotify API data.
 
         Args:
@@ -21,7 +21,7 @@ class SpotifyArtist(Artist):
         Returns:
             SpotifyArtist: The converted artist instance.
         """
-        return cls(
+        return Artist(
             name=data["name"],
             images=data["images"] if "images" in data.keys() else None,
             # TODO: Test the data structure of genres from Spotify
@@ -33,7 +33,7 @@ class SpotifyArtist(Artist):
     @classmethod
     def from_provider_list(
         cls, data: list[dict[str, Any]], extra_data: dict[str, Any] = None
-    ) -> list["SpotifyArtist"]:
+    ) -> list["Artist"]:
         """Convert a list of Spotify API artist data to SpotifyArtist instances.
 
         Args:
@@ -52,7 +52,7 @@ class SpotifyAlbum(Album):
     @classmethod
     def from_provider(
         cls, data: dict[str, Any], extra_data: dict[str, Any] = None
-    ) -> "SpotifyAlbum":
+    ) -> "Album":
         """Create a SpotifyAlbum instance from Spotify API data.
 
         Args:
@@ -62,7 +62,7 @@ class SpotifyAlbum(Album):
         Returns:
             SpotifyAlbum: The converted album instance.
         """
-        return cls(
+        return Album(
             available_markets=data["available_markets"],
             name=data["name"],
             artists=SpotifyArtist.from_provider_list(data["artists"]),
@@ -76,7 +76,7 @@ class SpotifyAlbum(Album):
     @classmethod
     def from_provider_list(
         cls, data: list[Any], extra_data: dict = None
-    ) -> list["SpotifyAlbum"]:
+    ) -> list["Album"]:
         """Takes in a list of albums from the Spotify API and returns a list of SpotifyAlbums."""
         return [cls.from_provider(x["album"], extra_data) for x in data]
 
@@ -87,7 +87,7 @@ class SpotifySong(Song):
     @classmethod
     def from_provider(
         cls, data: dict[str, Any], extra_data: dict[str, Any] = None
-    ) -> "SpotifySong":
+    ) -> "Song":
         """Create a SpotifySong instance from Spotify API data.
 
         Args:
@@ -132,7 +132,7 @@ class SpotifySong(Song):
     @classmethod
     def from_provider_list(
         cls, data: list[dict], extra_data: dict[str, Any] = None
-    ) -> list["SpotifySong"]:
+    ) -> list["Song"]:
         """Convert a list of Spotify API track data to SpotifySong instances.
 
         Args:
@@ -154,7 +154,7 @@ class SpotifyPlaylist(Playlist):
     @classmethod
     def from_provider(
         cls, data: dict[str, Any], extra_data: dict[str, Any] = None
-    ) -> "SpotifyPlaylist":
+    ) -> "Playlist":
         """Create a SpotifyPlaylist instance from Spotify API data.
 
         Args:
@@ -183,16 +183,17 @@ class SpotifyUser(User):
     """Represents a Spotify user, converted to the internal model."""
 
     @classmethod
-    def from_provider(cls, data: dict[str, Any]) -> "SpotifyUser":
+    def from_provider(cls, data: Any, extra_data: dict = None) -> "User":
         """Create a SpotifyUser instance from Spotify API data.
 
         Args:
+            extra_data:
             data (dict[str, Any]): The Spotify API user data.
 
         Returns:
             SpotifyUser: The converted user instance.
         """
-        return cls(
+        return User(
             name=data["display_name"] if data["display_name"] else None,
             id=data["id"],
         )
