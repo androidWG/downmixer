@@ -6,9 +6,16 @@ import importlib
 import pkgutil
 import sys
 from pathlib import Path
-from typing import Optional, Type
+from typing import List, Optional, Type
 
 from downmixer import utils
+from downmixer.providers.connections import Connection, NotConnectedException
+from downmixer.providers.interfaces import (
+    AudioProviderInterface,
+    BaseProviderInterface,
+    LibraryProviderInterface,
+    LyricsProviderInterface,
+)
 from downmixer.types import LoggerLike
 from downmixer.types.library import Playlist, ResourceType, Song
 from downmixer.types.processing import Download
@@ -20,54 +27,74 @@ from downmixer.types.search import (
 )
 
 
+# noinspection PyUnboundLocalVariable
+class LoggerWrapper:
+    # TODO: make it print to stdout if no logger is provided
+    @staticmethod
+    def debug(msg):
+        nonlocal logger
+        logger.debug(msg)
+
+    @staticmethod
+    def info(msg):
+        nonlocal logger
+        logger.info(msg)
+
+    @staticmethod
+    def warning(msg):
+        nonlocal logger
+        logger.warning(msg)
+
+    @staticmethod
+    def error(msg, exc_info=None):
+        nonlocal logger
+        logger.error(msg, exc_info=exc_info)
+
+
 class BaseProvider:
-    """
-    Base class for all providers. Defines the interface that any provider in Downmixer should use.
-    """
+    _name: str = ""
+    _pretty_name: str = ""
+    _default_options: dict = {}
 
-    _name = ""
-    _default_options = {}
+    _interfaces: List[BaseProviderInterface] = []
 
-    def __init__(self, options: Optional[dict] = None, logger: "LoggerLike" = None):
-        """Initializes the provider.
-
-        Args:
-            options: Dictionary of options to pass to the provider. See documentation for each provider for
-                available options.
-            logger: Logger-like object to use for logging. If None, uses the default logger.
-        """
-
-        class LoggerWrapper:
-            @staticmethod
-            def debug(msg):
-                nonlocal logger
-                logger.debug(msg)
-
-            @staticmethod
-            def info(msg):
-                nonlocal logger
-                logger.info(msg)
-
-            @staticmethod
-            def warning(msg):
-                nonlocal logger
-                logger.warning(msg)
-
-            @staticmethod
-            def error(msg, exc_info=None):
-                nonlocal logger
-                logger.error(msg, exc_info=exc_info)
-
-        self.options = utils.merge_dicts_with_priority(self._default_options, options)
-        self.logger = LoggerWrapper()
+    connection: Connection = None
 
     @property
     def name(self) -> str:
         return self._name
 
     @property
-    def sanitized_name(self, separator: str = "-") -> str:
-        return self.name.lower().replace(" ", separator)
+    def pretty_name(self) -> str:
+        return self._pretty_name
+
+    @property
+    def available_interfaces(self) -> List[Type[BaseProviderInterface]]:
+        return [i.__bases__[1].__name__ for i in self._interfaces]
+
+    def __init__(
+        self,
+        connection: Connection,
+        options: Optional[dict] = None,
+        logger: "LoggerLike" = LoggerWrapper(),
+    ):
+        """Initializes the provider object. If applicable, does not authenticate to the service.
+
+        Args:
+            options: Dictionary of options to pass to the provider. See documentation for each provider for
+                available options.
+            logger: Logger-like object to use for logging. If None, uses the default logger.
+        """
+        if any(char.isspace() for char in self.name):
+            raise ValueError(
+                "Provider name cannot contain whitespace characters. Use the 'pretty_name' attribute for human readable names."
+            )
+
+        self.options = utils.merge_dicts_with_priority(self._default_options, options)
+        self.logger = logger
+
+        self.connection = connection
+        self.connection.initialize()
 
 
 class BaseAudioProvider(BaseProvider):
@@ -249,13 +276,6 @@ class BaseInfoProvider(BaseProvider):
         """
         self._check_connection()
         pass
-
-
-# noinspection PyTypeChecker
-class NotConnectedException(Exception):
-    """Exception raised when trying to use an info provider without being connected."""
-
-    pass
 
 
 # TODO: Add support for importing third-party providers

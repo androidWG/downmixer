@@ -1,9 +1,24 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Generic, TypeVar, Union
 
 from downmixer.matching import MatchQuality, MatchResult
 from downmixer.types.library import Album, Artist, Playlist, Song, User
+
+T = TypeVar("T", bound=Union[Album, Artist, Playlist, Song, User])
+
+
+@dataclass
+class SearchResult(Generic[T]):
+    """Holds data about a generic result from a provider."""
+
+    provider: str
+    result: T
+
+    @property
+    def resource_type(self):
+        return type(self.result).get_resource_type
 
 
 @dataclass
