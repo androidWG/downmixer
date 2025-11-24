@@ -25,36 +25,12 @@ class ResourceType(Enum):
     USER = 5
 
 
-@dataclass
-class User:
-    """Base class for a user of a music library."""
-
-    id: str = None
-    name: Optional[str] = None
+class BaseLibraryItem:
+    _resource_type: ResourceType
 
     @classmethod
-    def from_provider(cls, data: Any):
-        """Create an instance of this class from data coming from a provider's API.
-
-        Args:
-            data (Any): Data from the provider's API.
-
-        Returns:
-             An instance of this class.
-        """
-        pass
-
-    def __hash__(self):
-        if self.id:
-            return hash(self.id)
-        else:
-            return hash(self.name)
-
-    def __str__(self):
-        return f"{self.name} ({self.id})" if self.name else self.id
-
-
-class BaseLibraryItem:
+    def get_resource_type(cls) -> ResourceType:
+        return cls._resource_type
 
     @classmethod
     def from_provider(cls, data: Any, extra_data: dict = None):
@@ -84,8 +60,29 @@ class BaseLibraryItem:
 
 
 @dataclass
+class User(BaseLibraryItem):
+    """Base class for a user of a music library."""
+
+    _resource_type = ResourceType.USER
+
+    id: str = None
+    name: Optional[str] = None
+
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        else:
+            return hash(self.name)
+
+    def __str__(self):
+        return f"{self.name} ({self.id})" if self.name else self.id
+
+
+@dataclass
 class Artist(BaseLibraryItem):
     """Holds info about an artist."""
+
+    _resource_type = ResourceType.ARTIST
 
     name: str
     images: Optional[list[str]] = None
@@ -144,6 +141,8 @@ class Artist(BaseLibraryItem):
 @dataclass
 class Album(BaseLibraryItem):
     """Holds info about an album. `cover` should be a string containing a valid URL."""
+
+    _resource_type = ResourceType.ALBUM
 
     name: str
     available_markets: Optional[list[str]] = None
@@ -234,6 +233,8 @@ class Album(BaseLibraryItem):
 @dataclass
 class Song(BaseLibraryItem):
     """Holds info about a song."""
+
+    _resource_type = ResourceType.SONG
 
     name: str
     artists: list[Artist]
@@ -358,6 +359,8 @@ class Song(BaseLibraryItem):
 
 @dataclass
 class Playlist(BaseLibraryItem):
+    _resource_type = ResourceType.PLAYLIST
+
     name: str
     description: Optional[str] = None
     tracks: Optional[list[Song]] = None
