@@ -45,7 +45,7 @@ Downloads the first matched result for a Spotify song ID. Use `downmixer -h` for
 
 Downmixer is made to be used as a library by other apps, not by end users - its purpose is to abstract searching and downloading songs to make extensible apps. By creating classes inheriting `BaseInfoProvider`, `BaseAudioProvider`, and `BaseLyricsProvider` you can adapt Downmixer to use any kind of source for track info, audio and lyrics.
 
-If you want to use Downmixer in your project, refer to the documentation here: https://neufter.pages.gay
+If you want to use Downmixer in your project, refer to the documentation here: https://neufter.pages.gay/downmixer
 
 ## Building
 
