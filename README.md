@@ -1,5 +1,16 @@
+<style>
+    .logo {
+        filter: invert(100%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .logo {
+            filter: invert(0%);
+        }
+    }
+</style>
 <p style="text-align: center">
-    <img alt="Downmixer logo" src="https://raw.githubusercontent.com/neufter/downmixer/main/docs/assets/logo_white.svg" style="width: 80vw; max-width: 650px"/>
+    <img alt="Downmixer logo" class="logo" src="https://git.gay/neufter/downmixer/raw/branch/pages/assets/logo_white.svg" style="width: 20vw; max-width: 500px"/>
 </p>
 
 Download songs from streaming services easily. Can be an alternative or replacement
@@ -28,13 +39,13 @@ pip install downmixer
 downmixer download [spotify id]
 ```
 
-Downloads the first matched result for a Spotify song ID. Use `downmixer -h` for all options or refer to our [documentation](https://neufter.github.io/downmixer/cli).
+Downloads the first matched result for a Spotify song ID. Use `downmixer -h` for all options or refer to our [documentation](https://neufter.pages.gay/downmixer/cli).
 
 ### Use as a library
 
 Downmixer is made to be used as a library by other apps, not by end users - its purpose is to abstract searching and downloading songs to make extensible apps. By creating classes inheriting `BaseInfoProvider`, `BaseAudioProvider`, and `BaseLyricsProvider` you can adapt Downmixer to use any kind of source for track info, audio and lyrics.
 
-If you want to use Downmixer in your project, refer to the documentation here: https://neufter.github.io/downmixer/
+If you want to use Downmixer in your project, refer to the documentation here: https://neufter.pages.gay
 
 ## Building
 
