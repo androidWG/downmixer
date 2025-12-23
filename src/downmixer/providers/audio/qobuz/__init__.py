@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import logging
 import os
@@ -16,6 +15,7 @@ from downmixer import matching
 from downmixer.file_tools import AudioCodecs
 from downmixer.providers import BaseAudioProvider
 from downmixer.providers.audio.qobuz.bundle import Bundle
+from downmixer.types import LoggerLike
 from downmixer.types.library import Album, Artist, Song
 from downmixer.types.processing import Download
 from downmixer.types.search import AudioSearchResult
@@ -34,7 +34,7 @@ class IneligibleError(BaseException):
     pass
 
 
-async def _download(filename: Path, url):
+def _download(filename: Path, url):
     r = requests.get(url, allow_redirects=True, stream=True)
     total = int(r.headers.get("content-length", 0))
     download_size = 0
@@ -126,7 +126,7 @@ class QobuzAudioProvider(BaseAudioProvider):
 
     def _test_secret(self, sec):
         try:
-            asyncio.run(self._get_track_url(5966783, 5, sec=sec))
+            self._get_track_url(5966783, 5, sec=sec)
             return True
         except InvalidAppSecretError:
             return False
@@ -143,11 +143,11 @@ class QobuzAudioProvider(BaseAudioProvider):
         if self.sec is None:
             raise InvalidAppSecretError("Can't find any valid app secret.\n")
 
-    async def _get_track_meta(self, id):
+    def _get_track_meta(self, id):
         params = {"track_id": id}
-        return await self._api_call("track/get", params)
+        return self._api_call("track/get", params)
 
-    async def _get_track_url(self, id, format_id, **kwargs):
+    def _get_track_url(self, id, format_id, **kwargs):
         unix = time.time()
         track_id = id
         fmt_id = format_id
@@ -165,13 +165,13 @@ class QobuzAudioProvider(BaseAudioProvider):
             "intent": "stream",
         }
 
-        return await self._api_call("track/getFileUrl", params)
+        return self._api_call("track/getFileUrl", params)
 
-    async def _search_tracks(self, query, limit=10):
+    def _search_tracks(self, query, limit=10):
         params = {"query": query, "limit": limit}
-        return await self._api_call("track/search", params)
+        return self._api_call("track/search", params)
 
-    async def _api_call(self, endpoint, params):
+    def _api_call(self, endpoint, params):
         r = self.session.get(self.base + endpoint, params=params)
         if endpoint == "user/login":
             if r.status_code == 401:
@@ -189,22 +189,20 @@ class QobuzAudioProvider(BaseAudioProvider):
         r.raise_for_status()
         return r.json()
 
-    async def download(
-        self, result: AudioSearchResult, path: Path
-    ) -> Optional[Download]:
+    def download(self, result: AudioSearchResult, path: Path) -> Optional[Download]:
         song_id = result.result_song.id
-        parse = await self._get_track_url(song_id, self.options["quality"])
+        parse = self._get_track_url(song_id, self.options["quality"])
 
         if "sample" in parse or not parse["sampling_rate"]:
             self.logger.info(f"Demo. Skipping")
             return None
 
-        meta = await self._get_track_meta(song_id)
+        meta = self._get_track_meta(song_id)
         track_title = _get_title(meta)
         artist = _safe_get(meta, "performer", "name")
         self.logger.info(f"Downloading: {artist} - {track_title}")
 
-        quality_met = await self._is_quality_met(parse)
+        quality_met = self._is_quality_met(parse)
 
         if not self.options["downgrade_quality"] and not quality_met:
             self.logger.info(
@@ -223,7 +221,7 @@ class QobuzAudioProvider(BaseAudioProvider):
 
         filename: Path = path.joinpath(str(result.result_song.id) + extension)
 
-        await _download(filename, url)
+        _download(filename, url)
         self.logger.info(f"Completed")
 
         bitrate = (parse["bit_depth"] * (parse["sampling_rate"] * 1000) * 2) / 1000
@@ -235,7 +233,7 @@ class QobuzAudioProvider(BaseAudioProvider):
             audio_codec=AudioCodecs(extension[1:]),
         )
 
-    async def search(self, song: Song) -> list[AudioSearchResult] | Song:
+    def search(self, song: Song) -> list[AudioSearchResult] | Song:
         if song.isrc:
             query = song.isrc
         else:
@@ -243,14 +241,18 @@ class QobuzAudioProvider(BaseAudioProvider):
 
         item_list: list[AudioSearchResult] = []
 
-        results = await self._search_tracks(query)
+        results = self._search_tracks(query)
+        if results["tracks"]["total"] == 0:
+            self.logger.info("Search returned no results")
+            return song
+
         for i in results["tracks"]["items"]:
             result_song = song_from_qobuz(i)
             item_list.append(search_result_from_qobuz(song, result_song))
 
         return item_list
 
-    async def _is_quality_met(self, song_info) -> bool:
+    def _is_quality_met(self, song_info) -> bool:
         if int(self.options["quality"]) != 5:
             restrictions = song_info.get("restrictions")
             if isinstance(restrictions, list):
@@ -269,9 +271,7 @@ class QobuzAudioProvider(BaseAudioProvider):
             "app_id": self.app_id,
         }
 
-        usr_info = asyncio.get_event_loop().run_until_complete(
-            self._api_call("user/login", params)
-        )
+        usr_info = self._api_call("user/login", params)
 
         if not usr_info["user"]["credential"]["parameters"]:
             raise IneligibleError("Free accounts are not eligible to download tracks.")
