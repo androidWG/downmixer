@@ -27,10 +27,12 @@ class YTMusicMetadataProvider(MetadataProviderInterface):
         pass
 
     async def fetch_playlist(self, id: str) -> Playlist:
-        pass
+        result = self.client.get_playlist(id, limit=None)
+        return YTMusicPlaylist.from_provider(result)
 
     async def fetch_song(self, id: str) -> Song:
-        pass
+        result = self.client.get_song(id)
+        return YTMusicSong.from_provider(result)
 
     async def fetch_user(self, id: str) -> User:
         pass
@@ -38,13 +40,15 @@ class YTMusicMetadataProvider(MetadataProviderInterface):
     async def search(
         self, query: str, accepted_types: list[ResourceType] = None
     ) -> List[SearchResult]:
-        await super().search(query)
         # ignoring accepted_types since YTMusic search doesn't support filtering uploads
-
         parsed_results: list[SearchResult] = []
         results = self.client.search(query)
         for r in results:
-            if r["resultType"] == "song":
+            if (
+                r["resultType"] == "song"
+                or r["resultType"] == "video"
+                and r["videoType"] == "MUSIC_VIDEO_TYPE_OMV"
+            ):
                 parsed_results.append(
                     SearchResult(self.name, YTMusicSong.from_provider(r))
                 )

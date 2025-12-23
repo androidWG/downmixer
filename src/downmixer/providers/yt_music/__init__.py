@@ -8,6 +8,8 @@ from downmixer.utils.logging import ConsoleLogger
 
 
 class YTMusicBasicConnection(Connection):
+    _client: YTMusic = None
+
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
         pass
 
@@ -15,7 +17,12 @@ class YTMusicBasicConnection(Connection):
         pass
 
     def initialize(self) -> bool:
-        pass
+        # For some reason some songs like 70tjloUDVlGYkapPPTWRxU weren't found via ISRC if the language param was not
+        # specified 🤷🏻‍♀️. Selecting English bought a completely fucked up result too. I copied "de" (aka German)
+        # from spotDL
+        self._client = YTMusic(language="de")
+        self._initialized = True
+
 
 class YTMusicProvider(BaseProvider):
     """YouTube Music provider class."""
