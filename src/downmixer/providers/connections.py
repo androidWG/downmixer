@@ -26,7 +26,7 @@ class Connection(metaclass=abc.ABCMeta):
         return self._client
 
     @property
-    def initialized(self) -> bool:
+    def ready(self) -> bool:
         return self._initialized
 
     @abc.abstractmethod
@@ -58,8 +58,8 @@ class AuthenticatedConnection(Connection):
     _authenticated: bool = False
 
     @property
-    def authenticated(self):
-        return self._authenticated
+    def ready(self):
+        return self._initialized and self._authenticated
 
     @abc.abstractmethod
     def authenticate(self, **kwargs) -> bool:
