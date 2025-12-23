@@ -83,8 +83,6 @@ class SpotifyMetadataProvider(MetadataProviderInterface):
     async def search(
         self, query: str, accepted_types: list[ResourceType] = None
     ) -> list[SearchResult]:
-        await super().search(query)
-
         if accepted_types is None:
             accepted_types = [ResourceType.SONG]
 
