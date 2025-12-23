@@ -100,7 +100,7 @@ class SpotifyMetadataProvider(MetadataProviderInterface):
                 types.append("artist")
 
         results = self.client.search(q=query, type=",".join(types), limit=50)
-        parsed_results: List[SearchResult] = []
+        parsed_results: list[SearchResult] = []
         if results.get("tracks", None):
             parsed_results.append(
                 *[
@@ -112,21 +112,21 @@ class SpotifyMetadataProvider(MetadataProviderInterface):
             parsed_results.append(
                 *[
                     SearchResult(self.name, SpotifyAlbum.from_provider(i))
-                    for i in results["tracks"]["items"]
+                    for i in results["albums"]["items"]
                 ]
             )
         if results.get("playlists", None):
             parsed_results.append(
                 *[
                     SearchResult(self.name, SpotifyPlaylist.from_provider(i))
-                    for i in results["tracks"]["items"]
+                    for i in results["playlists"]["items"]
                 ]
             )
         if results.get("artists", None):
             parsed_results.append(
                 *[
                     SearchResult(self.name, SpotifyArtist.from_provider(i))
-                    for i in results["tracks"]["items"]
+                    for i in results["artists"]["items"]
                 ]
             )
 
