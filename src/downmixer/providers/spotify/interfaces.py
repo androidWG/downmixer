@@ -97,7 +97,7 @@ class SpotifyMetadataProvider(MetadataProviderInterface):
             elif r == ResourceType.ARTIST:
                 types.append("artist")
 
-        results = self.client.search(q=query, type=",".join(types), limit=50)
+        results = self.client.search(q=query, type=",".join(types))
         parsed_results: list[SearchResult] = []
         if results.get("tracks", None):
             parsed_results += [

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Generic, TypeVar, Union
 
 from downmixer.matching import MatchQuality, MatchResult
-from downmixer.types.library import Album, Artist, Playlist, Song, User
+from downmixer.types.library import Album, Artist, Playlist, ResourceType, Song, User
 
 T = TypeVar("T", bound=Union[Album, Artist, Playlist, Song, User])
 
@@ -17,8 +17,8 @@ class SearchResult(Generic[T]):
     result: T
 
     @property
-    def resource_type(self):
-        return type(self.result).get_resource_type
+    def resource_type(self) -> ResourceType:
+        return type(self.result).get_resource_type()
 
 
 @dataclass
