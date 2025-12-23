@@ -16,7 +16,11 @@ class YTMusicAlbum(Album):
             name=data["title"],
             id=data["browseId"],
             date=data.get("year"),
-            artists=[YTMusicArtist.from_provider(data["artist"])],
+            artists=(
+                [Artist(name=a["name"], id=a["id"]) for a in data["artists"]]
+                if data.get("artists") and len(data["artists"]) > 0
+                else None
+            ),
         )
 
 
@@ -27,13 +31,13 @@ class YTMusicSong(Song):
             name=data.get("title"),
             artists=(
                 [Artist(name=a["name"], id=a["id"]) for a in data["artists"]]
-                if data["artists"] and len(data["artists"]) > 0
+                if data.get("artists") and len(data["artists"]) > 0
                 else None
             ),
             duration=data.get("duration_seconds"),
             album=(
                 Album(name=data["album"]["name"], id=data["album"]["id"])
-                if data["album"]
+                if data.get("album")
                 else None
             ),
             id=data.get("videoId"),
@@ -45,8 +49,14 @@ class YTMusicPlaylist(Playlist):
     def from_provider(cls, data: Any, extra_data: dict = None):
         return Playlist(
             name=data.get("title"),
-            id=data.get("browseId"),
+            id=data.get("browseId", data.get("id")),
             owner=User(name=data["author"]) if data["author"] else None,
+            description=data.get("description"),
+            tracks=(
+                [YTMusicSong.from_provider(x) for x in data["tracks"]]
+                if data.get("tracks")
+                else None
+            ),
         )
 
 
