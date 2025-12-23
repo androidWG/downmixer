@@ -11,13 +11,12 @@ from downmixer.types.search import SearchResult
 
 
 class BaseProviderInterface(metaclass=abc.ABCMeta):
-    _name: str = ""
     client: object
     connection: Connection
 
     @property
     def name(self) -> str:
-        return self._name
+        return self.__class__.__name__
 
     def __init__(self, connection: Connection, name: str):
         self.connection = connection
