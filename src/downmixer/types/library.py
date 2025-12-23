@@ -3,26 +3,26 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, auto
 from typing import Any, Optional
 
 from slugify import slugify
 
 
 class AlbumType(Enum):
-    ALBUM = 1
-    SINGLE = 2
-    COMPILATION = 3
+    ALBUM = auto()
+    SINGLE = auto()
+    COMPILATION = auto()
 
 
 class ResourceType(Enum):
     """Enum representing the type of resource being handled."""
 
-    SONG = 1
-    ALBUM = 2
-    ARTIST = 3
-    PLAYLIST = 4
-    USER = 5
+    SONG = auto()
+    ALBUM = auto()
+    ARTIST = auto()
+    PLAYLIST = auto()
+    USER = auto()
 
 
 class BaseLibraryItem:
@@ -67,10 +67,13 @@ class User(BaseLibraryItem):
 
     id: str = None
     name: Optional[str] = None
+    handle: Optional[str] = None
 
     def __hash__(self):
         if self.id:
             return hash(self.id)
+        elif self.handle:
+            return hash(self.handle)
         else:
             return hash(self.name)
 
