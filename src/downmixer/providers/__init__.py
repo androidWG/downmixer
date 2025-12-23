@@ -15,8 +15,8 @@ from downmixer.providers.interfaces import (
     BaseProviderInterface,
     LibraryProviderInterface,
     LyricsProviderInterface,
-    NotInitializedError,
 )
+from downmixer.types.exceptions import NotInitializedError
 from downmixer.types import LoggerLike
 from downmixer.types.library import Song
 from downmixer.types.processing import Download
@@ -45,8 +45,14 @@ class BaseProvider:
         return self._pretty_name
 
     @property
-    def available_interfaces(self) -> List[Type[BaseProviderInterface]]:
-        return [i.__bases__[1].__name__ for i in self._interfaces]
+    def available_interfaces(self) -> list[type]:
+        return [i.__class__.__bases__[0] for i in self._interfaces]
+
+    def get_interface(self, interface: BaseProviderInterface):
+        try:
+            return [x for x in self._interfaces if isinstance(x, interface)][0]
+        except KeyError:
+            return None
 
     def __init__(
         self,
@@ -70,7 +76,8 @@ class BaseProvider:
         self.logger = logger
 
         self.connection = connection
-        self.connection.initialize()
+        if not self.connection.ready:
+            NotInitializedError()
 
 
 class BaseAudioProvider(BaseProvider):
