@@ -1,7 +1,10 @@
 from typing import Optional
 
-from downmixer.providers import BaseProvider, Connection, LoggerWrapper
+from ytmusicapi import YTMusic
+
+from downmixer.providers import BaseProvider, Connection
 from downmixer.types.library import ResourceType
+from downmixer.utils.logging import ConsoleLogger
 
 
 class YTMusicBasicConnection(Connection):
@@ -24,7 +27,7 @@ class YTMusicProvider(BaseProvider):
         self,
         connection: YTMusicBasicConnection,
         options: Optional[dict] = None,
-        logger: "LoggerLike" = LoggerWrapper(),
+        logger: "LoggerLike" = ConsoleLogger(),
     ):
         assert isinstance(
             connection, YTMusicBasicConnection

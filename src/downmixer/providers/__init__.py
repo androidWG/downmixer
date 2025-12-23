@@ -15,6 +15,7 @@ from downmixer.providers.interfaces import (
     BaseProviderInterface,
     LibraryProviderInterface,
     LyricsProviderInterface,
+    NotInitializedError,
 )
 from downmixer.types import LoggerLike
 from downmixer.types.library import Song
@@ -23,30 +24,7 @@ from downmixer.types.search import (
     AudioSearchResult,
     LyricsSearchResult,
 )
-
-
-# noinspection PyUnboundLocalVariable
-class LoggerWrapper:
-    # TODO: make it print to stdout if no logger is provided
-    @staticmethod
-    def debug(msg):
-        nonlocal logger
-        logger.debug(msg)
-
-    @staticmethod
-    def info(msg):
-        nonlocal logger
-        logger.info(msg)
-
-    @staticmethod
-    def warning(msg):
-        nonlocal logger
-        logger.warning(msg)
-
-    @staticmethod
-    def error(msg, exc_info=None):
-        nonlocal logger
-        logger.error(msg, exc_info=exc_info)
+from downmixer.utils.logging import ConsoleLogger
 
 
 class BaseProvider:
@@ -74,7 +52,7 @@ class BaseProvider:
         self,
         connection: Connection,
         options: Optional[dict] = None,
-        logger: "LoggerLike" = LoggerWrapper(),
+        logger: "LoggerLike" = ConsoleLogger(),
     ):
         """Initializes the provider object. If applicable, does not authenticate to the service.
 

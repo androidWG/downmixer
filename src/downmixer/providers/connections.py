@@ -5,9 +5,9 @@ from functools import wraps
 from typing import Optional
 
 from downmixer import utils
-from downmixer.providers import LoggerWrapper
 from downmixer.types import LoggerLike
 from downmixer.types.library import ResourceType
+from downmixer.utils.logging import ConsoleLogger
 
 
 class Connection(metaclass=abc.ABCMeta):
@@ -16,7 +16,7 @@ class Connection(metaclass=abc.ABCMeta):
     _client: object = None
 
     def __init__(
-        self, options: Optional[dict] = None, logger: "LoggerLike" = LoggerWrapper()
+        self, options: Optional[dict] = None, logger: "LoggerLike" = ConsoleLogger()
     ):
         self.options = utils.merge_dicts_with_priority(self._default_options, options)
         self.logger = logger

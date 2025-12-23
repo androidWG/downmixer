@@ -8,11 +8,11 @@ import spotipy
 
 from downmixer.providers import (
     BaseProvider,
-    LoggerWrapper,
 )
 from downmixer.providers.connections import AuthenticatedConnection
 from downmixer.types import LoggerLike
 from downmixer.types.library import ResourceType
+from downmixer.utils.logging import ConsoleLogger
 
 RESOURCE_TYPE_MAP = {
     ResourceType.SONG: "track",
@@ -100,7 +100,7 @@ class SpotifyProvider(BaseProvider):
         self,
         connection: SpotifyConnection,
         options: Optional[dict] = None,
-        logger: "LoggerLike" = LoggerWrapper(),
+        logger: "LoggerLike" = ConsoleLogger(),
     ):
         assert isinstance(
             connection, SpotifyConnection
