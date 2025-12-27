@@ -8,6 +8,8 @@ from typing import Any, Optional
 
 from slugify import slugify
 
+__all__ = ["Album", "AlbumType", "Artist", "ResourceType", "Song", "User", "Playlist"]
+
 
 class AlbumType(Enum):
     ALBUM = auto()

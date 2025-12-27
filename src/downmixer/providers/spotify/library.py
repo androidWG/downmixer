@@ -2,7 +2,15 @@
 
 from typing import Any
 
-from downmixer.types.library import Album, Artist, Playlist, Song, User
+from downmixer.types.library import *
+
+__all__ = [
+    "SpotifyArtist",
+    "SpotifyAlbum",
+    "SpotifySong",
+    "SpotifyPlaylist",
+    "SpotifyUser",
+]
 
 
 class SpotifyArtist(Artist):
