@@ -87,6 +87,13 @@ class YTMusicProvider(
 
         super().__init__(connection, options, logger)
 
+    def _get_browse_id(self, id: str) -> str | None:
+        if not id.startswith(ALBUM_MARKER):
+            browse_id = self.client.get_album_browse_id(id)
+        else:
+            browse_id = id
+        return browse_id
+
     def fetch_album(self, id: str) -> Album:
         browse_id = self._get_browse_id(id)
         result = self.client.get_album(browse_id)
@@ -101,10 +108,7 @@ class YTMusicProvider(
             results = self.client.get_playlist(id, limit=None)
             return YTMusicSong.from_provider_list(results["tracks"])
         elif resource_type == ResourceType.ALBUM:
-            if not id.startswith(ALBUM_MARKER):
-                browse_id = self.client.get_album_browse_id(id)
-            else:
-                browse_id = id
+            browse_id = self._get_browse_id(id)
 
             results = self.client.get_album(browse_id)
             return YTMusicSong.from_provider_list(
