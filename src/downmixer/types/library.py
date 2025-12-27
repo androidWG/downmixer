@@ -58,7 +58,7 @@ class BaseLibraryItem:
         Returns:
             A list with instances of this class.
         """
-        return [cls.from_provider(x) for x in data]
+        return [cls.from_provider(x, extra_data) for x in data]
 
 
 @dataclass
