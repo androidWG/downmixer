@@ -87,13 +87,15 @@ class YTMusicProvider(
 
         super().__init__(connection, options, logger)
 
-    async def fetch_album(self, id: str) -> Album:
+    def fetch_album(self, id: str) -> Album:
+        browse_id = self._get_browse_id(id)
+        result = self.client.get_album(browse_id)
+        return YTMusicAlbum.from_provider(result)
+
+    def fetch_artist(self, id: str) -> Artist:
         pass
 
-    async def fetch_artist(self, id: str) -> Artist:
-        pass
-
-    async def fetch_list_songs(self, id: str) -> list[Song]:
+    def fetch_list_songs(self, id: str) -> list[Song]:
         resource_type = self.connection.get_resource_type(id)
         if resource_type == ResourceType.PLAYLIST:
             results = self.client.get_playlist(id, limit=None)
@@ -112,18 +114,18 @@ class YTMusicProvider(
 
         raise ValueError(f"ID {id} is not a valid playlist or album URL/URI.")
 
-    async def fetch_playlist(self, id: str) -> Playlist:
+    def fetch_playlist(self, id: str) -> Playlist:
         result = self.client.get_playlist(id, limit=None)
         return YTMusicPlaylist.from_provider(result)
 
-    async def fetch_song(self, id: str) -> Song:
+    def fetch_song(self, id: str) -> Song:
         result = self.client.get_song(id)
         return YTMusicSong.from_provider(result)
 
-    async def fetch_user(self, id: str) -> User:
+    def fetch_user(self, id: str) -> User:
         pass
 
-    async def search(
+    def search(
         self, query: str, accepted_types: list[ResourceType] = None
     ) -> List[SearchResult]:
         # ignoring accepted_types since YTMusic search doesn't support filtering uploads
@@ -153,14 +155,14 @@ class YTMusicProvider(
 
         return parsed_results
 
-    async def fetch_user_albums(self) -> list[Album]:
+    def fetch_user_albums(self) -> list[Album]:
         pass
 
-    async def fetch_user_artists(self) -> list[Artist]:
+    def fetch_user_artists(self) -> list[Artist]:
         pass
 
-    async def fetch_user_playlists(self) -> list[Playlist]:
+    def fetch_user_playlists(self) -> list[Playlist]:
         pass
 
-    async def fetch_user_songs(self) -> list[Song]:
+    def fetch_user_songs(self) -> list[Song]:
         pass

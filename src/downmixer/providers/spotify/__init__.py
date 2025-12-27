@@ -143,7 +143,7 @@ class SpotifyProvider(
 
         super().__init__(connection, options, logger)
 
-    async def fetch_list_songs(self, id: str) -> list[Song]:
+    def fetch_list_songs(self, id: str) -> list[Song]:
         if self.connection.check_valid_url(id, [ResourceType.PLAYLIST]):
             results = _get_all(self.client.playlist_items, limit=50, playlist_id=id)
 
@@ -158,27 +158,27 @@ class SpotifyProvider(
 
         raise ValueError(f"ID {id} is not a valid playlist or album URL/URI.")
 
-    async def fetch_album(self, id: str) -> Album:
+    def fetch_album(self, id: str) -> Album:
         result = self.client.album(id)
         return SpotifyAlbum.from_provider(result)
 
-    async def fetch_artist(self, id: str) -> Artist:
+    def fetch_artist(self, id: str) -> Artist:
         result = self.client.artist(id)
         return SpotifyArtist.from_provider(result)
 
-    async def fetch_playlist(self, id: str) -> Playlist:
+    def fetch_playlist(self, id: str) -> Playlist:
         result = self.client.playlist(id)
         return SpotifyPlaylist.from_provider(result)
 
-    async def fetch_song(self, id: str) -> Song:
+    def fetch_song(self, id: str) -> Song:
         result = self.client.track(id)
         return SpotifySong.from_provider(result)
 
-    async def fetch_user(self, id: str) -> User:
+    def fetch_user(self, id: str) -> User:
         result = self.client.user(id)
         return SpotifyUser.from_provider(result)
 
-    async def search(
+    def search(
         self, query: str, accepted_types: list[ResourceType] = None
     ) -> list[SearchResult]:
         if accepted_types is None:
@@ -222,18 +222,18 @@ class SpotifyProvider(
 
         return parsed_results
 
-    async def fetch_user_albums(self) -> list[Album]:
+    def fetch_user_albums(self) -> list[Album]:
         results = _get_all(self.client.current_user_saved_albums, limit=50)
         return SpotifyAlbum.from_provider_list(results)
 
-    async def fetch_user_artists(self) -> list[Artist]:
+    def fetch_user_artists(self) -> list[Artist]:
         results = _get_all(self.client.current_user_followed_artists, limit=50)
         return SpotifyArtist.from_provider_list(results)
 
-    async def fetch_user_playlists(self) -> list[Playlist]:
+    def fetch_user_playlists(self) -> list[Playlist]:
         results = _get_all(self.client.current_user_playlists)
         return SpotifyPlaylist.from_provider_list(results)
 
-    async def fetch_user_songs(self) -> list[Song]:
+    def fetch_user_songs(self) -> list[Song]:
         results = _get_all(self.client.current_user_saved_tracks, limit=50)
         return SpotifySong.from_provider_list(results)

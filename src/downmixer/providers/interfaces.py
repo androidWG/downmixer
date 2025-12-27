@@ -26,33 +26,33 @@ class BaseProviderInterface(metaclass=abc.ABCMeta):
 
 class MetadataProviderInterface(BaseProviderInterface):
     @abc.abstractmethod
-    async def search(
+    def search(
         self, query: str, accepted_types: list[ResourceType] = None
     ) -> List[SearchResult]:
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def fetch_song(self, id: str) -> Song:
+    def fetch_song(self, id: str) -> Song:
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def fetch_album(self, id: str) -> Album:
+    def fetch_album(self, id: str) -> Album:
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def fetch_artist(self, id: str) -> Artist:
+    def fetch_artist(self, id: str) -> Artist:
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def fetch_playlist(self, id: str) -> Playlist:
+    def fetch_playlist(self, id: str) -> Playlist:
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def fetch_user(self, id: str) -> User:
+    def fetch_user(self, id: str) -> User:
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def fetch_list_songs(self, id: str) -> list[Song]:
+    def fetch_list_songs(self, id: str) -> list[Song]:
         """Retrieves the all the songs from a playlist or album as a list.
         Args:
             id (str): A string containing a valid ID for the provider.
@@ -65,7 +65,7 @@ class MetadataProviderInterface(BaseProviderInterface):
 
 class AudioProviderInterface(BaseProviderInterface):
     @abc.abstractmethod
-    async def download_song(self, song: Song | str, path: Path) -> Optional[Download]:
+    def download_song(self, song: Song | str, path: Path) -> Optional[Download]:
         """Downloads, using this provider, a search result to the path specified.
 
         Args:
@@ -82,7 +82,7 @@ class AudioProviderInterface(BaseProviderInterface):
 
 class LibraryProviderInterface(BaseProviderInterface):
     @abc.abstractmethod
-    async def fetch_user_playlists(self) -> list[Playlist]:
+    def fetch_user_playlists(self) -> list[Playlist]:
         """Retrieves the all the user's playlists in a list.
 
         Returns:
@@ -91,7 +91,7 @@ class LibraryProviderInterface(BaseProviderInterface):
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def fetch_user_albums(self) -> list[Album]:
+    def fetch_user_albums(self) -> list[Album]:
         """Retrieves the all the user's saved albums in a list.
 
         Returns:
@@ -100,7 +100,7 @@ class LibraryProviderInterface(BaseProviderInterface):
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def fetch_user_songs(self) -> list[Song]:
+    def fetch_user_songs(self) -> list[Song]:
         """Retrieves the all the user's liked/saved songs in a list (for example, on Spotify, should return user's
         saved tracks).
 
@@ -110,7 +110,7 @@ class LibraryProviderInterface(BaseProviderInterface):
         raise NotImplementedError
 
     @abc.abstractmethod
-    async def fetch_user_artists(self) -> list[Artist]:
+    def fetch_user_artists(self) -> list[Artist]:
         """Retrieves the all the user's followed artists in a list.
 
         Returns:
@@ -121,11 +121,11 @@ class LibraryProviderInterface(BaseProviderInterface):
 
 class LyricsProviderInterface(BaseProviderInterface):
     @abc.abstractmethod
-    async def fetch_lyrics(self, song: Song | str) -> str:
+    def fetch_lyrics(self, song: Song | str) -> str:
         """Fetch lyrics for a given song and artist."""
         raise NotImplementedError("This method should be overridden by subclasses.")
 
     @abc.abstractmethod
-    async def list_supported_languages(self):
+    def list_supported_languages(self):
         """List all supported languages for lyrics."""
         raise NotImplementedError("This method should be overridden by subclasses.")
