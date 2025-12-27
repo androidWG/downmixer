@@ -17,8 +17,8 @@ from downmixer.providers.interfaces import (
     LibraryProviderInterface,
     LyricsProviderInterface,
 )
-from downmixer.types.exceptions import NotInitializedError
 from downmixer.types import LoggerLike
+from downmixer.types.exceptions import NotInitializedError
 from downmixer.types.library import Song
 from downmixer.types.processing import Download
 from downmixer.types.search import (
@@ -33,9 +33,8 @@ class BaseProvider:
     _pretty_name: str = ""
     _default_options: dict = {}
 
-    _interfaces: List[BaseProviderInterface] = []
-
     connection: Connection = None
+    client: object = None
 
     @property
     def name(self) -> str:
@@ -44,16 +43,6 @@ class BaseProvider:
     @property
     def pretty_name(self) -> str:
         return self._pretty_name
-
-    @property
-    def available_interfaces(self) -> list[type]:
-        return [i.__class__.__bases__[0] for i in self._interfaces]
-
-    def get_interface(self, interface: BaseProviderInterface):
-        try:
-            return [x for x in self._interfaces if isinstance(x, interface)][0]
-        except KeyError:
-            return None
 
     def __init__(
         self,
@@ -77,6 +66,7 @@ class BaseProvider:
         self.logger = logger
 
         self.connection = connection
+        self.client = self.connection.client
         if not self.connection.ready:
             NotInitializedError()
 
