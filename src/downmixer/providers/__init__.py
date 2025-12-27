@@ -6,7 +6,8 @@ import importlib
 import pkgutil
 import sys
 from pathlib import Path
-from typing import List, Optional, Type
+from typing import Optional, Type
+from warnings import deprecated
 
 from downmixer import utils
 from downmixer.providers.connections import Connection, NotConnectedException
@@ -80,6 +81,7 @@ class BaseProvider:
             NotInitializedError()
 
 
+@deprecated("Use BaseProvider and interfaces instead")
 class BaseAudioProvider(BaseProvider):
     """
     Base class for all audio providers. Defines the interface that any audio provider in Downmixer should use.
@@ -112,6 +114,7 @@ class BaseAudioProvider(BaseProvider):
         raise NotImplementedError
 
 
+@deprecated("Use BaseProvider and interfaces instead")
 class BaseLyricsProvider(BaseProvider):
     """
     Base class for all lyrics providers. Defines the interface that any lyrics provider in Downmixer should use.
@@ -150,6 +153,7 @@ def _import_submodules(prefix: str):
         importlib.import_module(f"{current_package_name}.{prefix}.{name}")
 
 
+@deprecated("Use BaseProvider and interfaces instead")
 def get_all_audio_providers() -> list[Type[BaseAudioProvider]]:
     """Imports providers from internal submodules folder and returns a list containing all subclasses of
     BaseAudioProvider."""
@@ -157,6 +161,7 @@ def get_all_audio_providers() -> list[Type[BaseAudioProvider]]:
     return BaseAudioProvider.__subclasses__()
 
 
+@deprecated("Use BaseProvider and interfaces instead")
 def get_all_lyrics_providers() -> list[Type[BaseLyricsProvider]]:
     """Imports providers from internal submodules folder and returns a list containing all subclasses of
     BaseLyricsProvider."""
