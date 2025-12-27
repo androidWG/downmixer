@@ -20,9 +20,14 @@ class YTMusicArtist(Artist):
 class YTMusicAlbum(Album):
     @classmethod
     def from_provider(cls, data: Any, extra_data: dict = None):
+        if data.get("browseId"):
+            id = data["browseId"]
+        else:
+            id = extra_data["album_browse_id"]
+
         return Album(
             name=data["title"],
-            id=data["browseId"],
+            id=id,
             date=data.get("year"),
             artists=(
                 [Artist(name=a["name"], id=a["id"]) for a in data["artists"]]
@@ -35,6 +40,14 @@ class YTMusicAlbum(Album):
 class YTMusicSong(Song):
     @classmethod
     def from_provider(cls, data: Any, extra_data: dict = None):
+        extracted_album = data.get("album")
+        if type(extracted_album) is dict:
+            album = Album(name=extracted_album["name"], id=extracted_album["id"])
+        elif extra_data and "album" in extra_data.keys():
+            album = YTMusicAlbum.from_provider(extra_data["album"], extra_data)
+        else:
+            album = None
+
         return Song(
             name=data.get("title"),
             artists=(
@@ -43,11 +56,7 @@ class YTMusicSong(Song):
                 else None
             ),
             duration=data.get("duration_seconds"),
-            album=(
-                Album(name=data["album"]["name"], id=data["album"]["id"])
-                if data.get("album")
-                else None
-            ),
+            album=album,
             id=data.get("videoId"),
         )
 
