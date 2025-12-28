@@ -1,26 +1,30 @@
 import re
+from pathlib import Path
 from typing import Callable, List, Optional
 
-from ytmusicapi import YTMusic
+import yt_dlp
+import ytmusicapi
 from ytmusicapi.exceptions import YTMusicServerError, YTMusicUserError
 
 from downmixer.providers import BaseProvider, Connection
 from downmixer.providers.interfaces import (
+    AudioProviderInterface,
     LibraryProviderInterface,
     MetadataProviderInterface,
 )
 from downmixer.providers.yt_music.library import *
 from downmixer.types.library import *
+from downmixer.types.processing import Download
 from downmixer.types.search import SearchResult
 from downmixer.utils.logging import ConsoleLogger
 
 ALBUM_MARKER = "MPRE"
-
 YOUTUBE_URL_REGEX = r"/^(?:(?:https|http):\/\/)?(?:www\.)?(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})(?:\S+)?$/"
 
 
 class YTMusicBasicConnection(Connection):
-    client: YTMusic
+    client: ytmusicapi.YTMusic
+    _dl_client: yt_dlp.YoutubeDL
 
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
         match = re.match(YOUTUBE_URL_REGEX, url)
@@ -55,25 +59,40 @@ class YTMusicBasicConnection(Connection):
 
         return None
 
+    @property
+    def dl_client(self):
+        return self._dl_client
+
     def initialize(self) -> bool:
         # For some reason some songs like 70tjloUDVlGYkapPPTWRxU weren't found via ISRC if the language param was not
         # specified 🤷🏻‍♀️. Selecting English bought a completely fucked up result too. I copied "de" (aka German)
         # from spotDL
-        self._client = YTMusic(language="de")
+        self._client = ytmusicapi.YTMusic(language="de")
+        self._dl_client = yt_dlp.YoutubeDL(self.options)
         self._initialized = True
 
         return self._initialized
 
 
 class YTMusicProvider(
-    BaseProvider, MetadataProviderInterface, LibraryProviderInterface
+    BaseProvider,
+    MetadataProviderInterface,
+    LibraryProviderInterface,
+    AudioProviderInterface,
 ):
     """YouTube Music provider class."""
 
     _name = "yt_music"
     _pretty_name = "YouTube Music"
+    _default_options = {
+        "encoding": "UTF-8",
+        "format": "bestaudio",
+        "continuedl": True,
+        "retries": 10,
+    }
 
-    client: YTMusic
+    client: ytmusicapi.YTMusic
+    dl_client: yt_dlp.YoutubeDL
 
     def __init__(
         self,
@@ -86,6 +105,8 @@ class YTMusicProvider(
         ), "YTMusicProvider requires a YTMusicBasicConnection instance."
 
         super().__init__(connection, options, logger)
+
+        self.dl_client = self.connection.dl_client
 
     def _get_browse_id(self, id: str) -> str | None:
         if not id.startswith(ALBUM_MARKER):
@@ -100,7 +121,8 @@ class YTMusicProvider(
         return YTMusicAlbum.from_provider(result)
 
     def fetch_artist(self, id: str) -> Artist:
-        pass
+        result = self.client.get_artist(id)
+        return YTMusicArtist.from_provider(result)
 
     def fetch_list_songs(self, id: str) -> list[Song]:
         resource_type = self.connection.get_resource_type(id)
@@ -109,8 +131,8 @@ class YTMusicProvider(
             return YTMusicSong.from_provider_list(results["tracks"])
         elif resource_type == ResourceType.ALBUM:
             browse_id = self._get_browse_id(id)
-
             results = self.client.get_album(browse_id)
+
             return YTMusicSong.from_provider_list(
                 results["tracks"],
                 extra_data={"album": results, "album_browse_id": browse_id},
@@ -127,12 +149,14 @@ class YTMusicProvider(
         return YTMusicSong.from_provider(result)
 
     def fetch_user(self, id: str) -> User:
-        pass
+        result = self.client.get_user(id)
+        return YTMusicUser.from_provider(result)
 
     def search(
         self, query: str, accepted_types: list[ResourceType] = None
     ) -> List[SearchResult]:
         # ignoring accepted_types since YTMusic search doesn't support filtering uploads
+
         parsed_results: list[SearchResult] = []
         results = self.client.search(query)
         for r in results:
@@ -160,13 +184,42 @@ class YTMusicProvider(
         return parsed_results
 
     def fetch_user_albums(self) -> list[Album]:
-        pass
+        result = self.client.get_library_albums()
+        return YTMusicAlbum.from_provider_list(result)
 
     def fetch_user_artists(self) -> list[Artist]:
-        pass
+        result = self.client.get_library_artists()
+        return YTMusicArtist.from_provider_list(result)
 
     def fetch_user_playlists(self) -> list[Playlist]:
-        pass
+        result = self.client.get_library_playlists()
+        return YTMusicPlaylist.from_provider_list(result)
 
     def fetch_user_songs(self) -> list[Song]:
-        pass
+        result = self.client.get_library_songs()
+        return YTMusicSong.from_provider_list(result)
+
+    def download_song(
+        self, result: SearchResult[Song] | str, path: Path
+    ) -> Optional[Download]:
+        self.logger.info(
+            f"Starting download for search result '{result.item.title}' with URL {result.download_url}"
+        )
+
+        # Set output path of YoutubeDL on the fly
+        self.dl_client.params["outtmpl"]["default"] = (
+            str(path.absolute()) + "/%(id)s.%(ext)s"
+        )
+        url = result.download_url
+        metadata = self.connection.dl_client.extract_info(url=url, download=True)
+        self.logger.info("Finished downloading")
+
+        downloaded = metadata["requested_downloads"][0]
+
+        self.logger.debug("Creating download object")
+        return Download.from_parent(
+            parent=result,
+            filename=Path(downloaded["filepath"]),
+            bitrate=downloaded["abr"],
+            audio_codec=AudioCodecs(downloaded["acodec"]),
+        )
