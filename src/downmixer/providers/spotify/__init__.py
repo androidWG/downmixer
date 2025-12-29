@@ -118,7 +118,18 @@ class SpotifyConnection(AuthenticatedConnection):
         return False
 
     def get_resource_type(self, value: str) -> ResourceType | None:
-        return super().get_resource_type(value)
+        if not self.check_valid_url(value):
+            return None
+
+        pattern = r"spotify(?:.com)?(?::|\/)(\w*)(?::|\/)(?:\w{20,24})"
+        matches = re.search(pattern, value)
+
+        if matches is None:
+            return None
+        else:
+            match_lower = matches.group(1).lower()
+            index = list(RESOURCE_TYPE_MAP.values()).index(match_lower)
+            return list(RESOURCE_TYPE_MAP.keys())[index]
 
 
 class SpotifyProvider(
@@ -142,17 +153,20 @@ class SpotifyProvider(
         super().__init__(connection, options, logger)
 
     def fetch_list_songs(self, id: str) -> list[Song]:
-        if self.connection.check_valid_url(id, [ResourceType.PLAYLIST]):
-            results = _get_all(self.client.playlist_items, limit=50, playlist_id=id)
+        resource_type = self.connection.get_resource_type(id)
 
-            return SpotifySong.from_provider_list(results)
-        elif self.connection.check_valid_url(id, [ResourceType.ALBUM]):
-            album_info = self.client.album(id)
-            results = _get_all(self.client.album_tracks, limit=50, album_id=id)
+        match resource_type:
+            case ResourceType.PLAYLIST:
+                results = _get_all(self.client.playlist_items, limit=50, playlist_id=id)
 
-            return SpotifySong.from_provider_list(
-                results, extra_data={"album": album_info}
-            )
+                return SpotifySong.from_provider_list(results)
+            case ResourceType.ALBUM:
+                album_info = self.client.album(id)
+                results = _get_all(self.client.album_tracks, limit=50, album_id=id)
+
+                return SpotifySong.from_provider_list(
+                    results, extra_data={"album": album_info}
+                )
 
         raise ValueError(f"ID {id} is not a valid playlist or album URL/URI.")
 
