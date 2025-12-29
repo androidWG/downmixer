@@ -13,7 +13,6 @@ from downmixer import utils
 from downmixer.providers.connections import Connection, NotConnectedException
 from downmixer.providers.interfaces import (
     AudioProviderInterface,
-    BaseProviderInterface,
     LibraryProviderInterface,
     LyricsProviderInterface,
 )
