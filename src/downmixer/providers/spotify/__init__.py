@@ -5,6 +5,7 @@ import re
 from typing import Any, Callable, Optional
 
 import spotipy
+from spotipy import SpotifyException, SpotifyOauthError, SpotifyStateError
 
 from downmixer.providers import (
     BaseProvider,
@@ -80,8 +81,7 @@ class SpotifyConnection(AuthenticatedConnection):
             self.auth_manager = auth_class(**self.options["auth_manager_options"])
             self._initialized = True
             return True
-        except Exception as e:
-            # TODO: catch specific exceptions
+        except (SpotifyException, SpotifyOauthError, SpotifyStateError) as e:
             self.logger.error("Error while creating spotipy auth manager: %s", e)
             raise e
 
@@ -92,8 +92,8 @@ class SpotifyConnection(AuthenticatedConnection):
             self._client = spotipy.Spotify(auth_manager=self.auth_manager, **kwargs)
             self._authenticated = True
             return True
-        except Exception as e:
-            # TODO: catch specific exceptions
+        except SpotifyException as e:
+            # TODO: handle exceptions more specifically
             self.logger.error("Failed to initialize Spotify client: %s", e)
             raise e
 
@@ -124,8 +124,6 @@ class SpotifyConnection(AuthenticatedConnection):
 class SpotifyProvider(
     BaseProvider, MetadataProviderInterface, LibraryProviderInterface
 ):
-    """Spotify provider class."""
-
     _name = "spotify"
     _pretty_name = "Spotify"
 
