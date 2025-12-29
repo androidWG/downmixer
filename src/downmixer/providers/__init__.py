@@ -19,11 +19,13 @@ from downmixer.providers.interfaces import (
 )
 from downmixer.types import LoggerLike
 from downmixer.types.exceptions import NotInitializedError
-from downmixer.types.library import Song
+from downmixer.types.library import *
 from downmixer.types.processing import Download
 from downmixer.types.search import (
     AudioSearchResult,
     LyricsSearchResult,
+    InfoSearchResultList,
+    InfoSearchResult,
 )
 from downmixer.utils.logging import ConsoleLogger
 
@@ -134,7 +136,109 @@ class BaseLyricsProvider(BaseProvider):
         raise NotImplementedError
 
 
+@deprecated("Use BaseProvider and interfaces instead")
+class BaseInfoProvider(BaseProvider):
+    """Base class for all song info providers. Defines the interface that any song info provider in Downmixer should
+    use.
+
+    Info providers are streaming platforms where a user has a library of songs, a.k.a. Spotify, YouTube Music,
+    Deezer, Apple Music, etc. Used to get the user's library and read the data of that song on said platform.
+    """
+
+    connected = False
+
+    def _check_connection(self):
+        if not self.connected:
+            raise NotConnectedException(
+                "Not connected to platform, cannot retrieve data"
+            )
+
+    def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
+        raise NotImplementedError
+
+    def get_resource_type(self, value: str) -> ResourceType | None:
+        """Determines the `ResourceType` of the library item.
+
+        Returns:
+            Instance of `ResourceType` enum.
+        """
+        raise NotImplementedError
+
+    def connect(self):
+        """Connects to the info provider. Should set the `connected` attribute to True if successful."""
+        raise NotImplementedError
+
+    def search(self, query: str) -> InfoSearchResultList:
+        """Searches for a query on the info provider and returns an `InfoSearchResultList` object.
+
+        Args:
+            query: String containing the search query.
+        Returns:
+            InfoSearchResultList: Object containing the search results.
+        """
+        raise NotImplementedError
+
+    def search_song(self, song: Song) -> list[InfoSearchResult]:
+        """Searches for a song on the info provider and returns a list of `InfoSearchResult` objects ordered by match,
+        highest to lowest.
+
+        Args:
+            song: Song object which will be searched.
+        Returns:
+            list[InfoSearchResult]: List containing the search results as `InfoSearchResult` objects.
+        """
+        raise NotImplementedError
+
+    def get_song(self, track_id: str) -> Song:
+        """Retrieve a song from the info provider. Returns a new Song object with the metadata from
+        the provider.
+
+        Args:
+            track_id (str): A string containing a valid ID for the provider.
+
+        Returns:
+            Song object with the metadata retrieved from the provider.
+        """
+        raise NotImplementedError
+
+    def get_all_playlist_songs(self, playlist_id: str) -> list[Song]:
+        """Retrieves the all the songs from a playlist as a list.
+        Args:
+            playlist_id (str): A string containing a valid ID for the provider.
+
+        Returns:
+            User's playlists as a list of Song objects.
+        """
+        raise NotImplementedError
+
+    def get_all_user_playlists(self) -> list[Playlist]:
+        """Retrieves the all the user's playlists in a list.
+
+        Returns:
+            User's playlists as a list of Playlist objects.
+        """
+        raise NotImplementedError
+
+    def get_all_user_albums(self) -> list[Playlist]:
+        """Retrieves the all the user's saved albums in a list.
+
+        Returns:
+            User's albums as a list of Album objects.
+        """
+        raise NotImplementedError
+
+    def get_all_user_songs(self) -> list[Song]:
+        """Retrieves the all the user's liked/saved songs in a list (for example, on Spotify, should return user's
+        saved tracks).
+
+        Returns:
+            User's playlists as a list of Playlist objects.
+        """
+        raise NotImplementedError
+
+
 # TODO: Add support for importing third-party providers
+@deprecated("Use BaseProvider and interfaces instead")
 def _import_submodules(prefix: str):
     providers_path = str(Path(__file__).parent.joinpath(prefix).absolute())
     current_package_name = sys.modules[__name__].__name__
