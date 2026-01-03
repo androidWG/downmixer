@@ -27,13 +27,15 @@ class AlbumType(Enum):
 
 
 class ResourceType(Enum):
-    """Enum representing the type of resource being handled."""
+    """Enum representing the type of resource being handled. The UNKNOWN value is used when a provider has IDs that are
+    valid for multiple types, but can't determine which exact type."""
 
     SONG = auto()
     ALBUM = auto()
     ARTIST = auto()
     PLAYLIST = auto()
     USER = auto()
+    UNKNOWN = auto()
 
 
 class BaseLibraryItem:
