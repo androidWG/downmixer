@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from downmixer.types.library import *
-from downmixer.types.processing import Download
+from downmixer.types.processing import LocalFile
 from downmixer.types.search import SearchResult
 
 
@@ -50,11 +50,13 @@ class MetadataProviderInterface(metaclass=ABCMeta):
 
 class AudioProviderInterface(metaclass=ABCMeta):
     @abstractmethod
-    def check_if_owned(self, song: Song) -> bool:
+    def is_downloadable(self, song: Song) -> bool:
         raise NotImplementedError
 
     @abstractmethod
-    def download_song(self, song: Song | str, path: Path) -> Optional[Download]:
+    def fetch_audio(
+        self, song: SearchResult[Song] | str, path: Path
+    ) -> Optional[LocalFile]:
         """Downloads, using this provider, a search result to the path specified.
 
         Args:

@@ -14,7 +14,7 @@ from downmixer.providers.interfaces import (
 )
 from downmixer.providers.yt_music.library import *
 from downmixer.types.library import *
-from downmixer.types.processing import Download
+from downmixer.types.processing import LocalFile
 from downmixer.types.search import SearchResult
 from downmixer.utils.logging import ConsoleLogger
 
@@ -217,9 +217,12 @@ class YTMusicProvider(
         downloaded = metadata["requested_downloads"][0]
 
         self.logger.debug("Creating download object")
-        return Download.from_parent(
-            parent=result,
-            filename=Path(downloaded["filepath"]),
+        p = Path(downloaded["filepath"])
+        return LocalFile(
+            source=result.result,
+            original=result.source,
+            path=p,
             bitrate=downloaded["abr"],
             audio_codec=AudioCodecs(downloaded["acodec"]),
+            size=p.stat().st_size,
         )
