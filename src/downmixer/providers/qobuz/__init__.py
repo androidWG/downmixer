@@ -1,9 +1,19 @@
+import hashlib
+import time
 from pathlib import Path
 from typing import List, Optional
 
+import requests
+from requests import HTTPError
+
+from downmixer.file_tools import AudioCodecs
 from downmixer.providers import AudioProviderInterface, BaseProvider
 from downmixer.providers.connections import AuthenticatedConnection
-from downmixer.providers.interfaces import MetadataProviderInterface
+from downmixer.providers.interfaces import (
+    IncompleteSupportWarning,
+    MetadataProviderInterface,
+    UnsupportedException,
+)
 from downmixer.providers.qobuz import bundle
 from downmixer.providers.qobuz.client import QobuzClient
 from downmixer.providers.qobuz.library import (
@@ -22,16 +32,92 @@ RESOURCE_TYPE_MAP = {
     ResourceType.PLAYLIST: "playlist",
     ResourceType.ARTIST: "artist",
 }
+QL_DOWNGRADE = "FormatRestrictedByFormatAvailability"
 
 
 class QobuzConnection(AuthenticatedConnection):
     _client: QobuzClient = None
 
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
-        pass
+        resource_type = self.get_resource_type(url)
+        if type_filter is None and resource_type:
+            return True
+
+        if isinstance(resource_type, ResourceType):
+            if resource_type in type_filter:
+                return True
+        elif isinstance(resource_type, list):
+            for r in resource_type:
+                if r in type_filter:
+                    return True
+
+        return False
 
     def get_resource_type(self, value: str) -> ResourceType | None:
-        pass
+        value = str(value)
+        if not value.isdigit():
+            try:
+                self._client.request("album/get", album_id=value)
+                return ResourceType.ALBUM
+            except HTTPError as e:
+                if 400 <= e.response.status_code < 500:
+                    pass
+                else:
+                    raise e
+
+        resource_types = self._get_all_resource_types(value)
+        if resource_types is None:
+            return None
+        elif len(resource_types) == 1:
+            return resource_types[0]
+        elif len(resource_types) > 1:
+            return ResourceType.UNKNOWN
+
+        return None
+
+    def _get_all_resource_types(
+        self, value: str, inpatient: bool = False
+    ) -> list[ResourceType] | None:
+        """Get a list of ResourceTypes matching the ID `value`.
+
+        Args:
+            value: ID to be tested
+            inpatient: If true, will return after the first match is found. Avoids wasting
+                requests if you just want to check if an ID matches multiple types but don't care which.
+
+        Returns:
+            list[ResourceType]: List with all matched ResourceTypes.
+        """
+        IncompleteSupportWarning(
+            "Qobuz IDs can be valid for more than one type. Use check_valid_url() and its type_filter param instead."
+        )
+
+        test_methods: list[tuple[ResourceType, str, str]] = [
+            (ResourceType.SONG, "track/get", "track_id"),
+            (ResourceType.PLAYLIST, "playlist/get", "playlist_id"),
+            (ResourceType.ARTIST, "artist/get", "artist_id"),
+            (ResourceType.ALBUM, "album/get", "album_id"),
+        ]
+
+        results: list[ResourceType] = []
+        for t in test_methods:
+            try:
+                result = self._client.request(t[1], **{t[2]: value})
+                if inpatient and len(results) > 1:
+                    return results
+                else:
+                    results.append(t[0])
+
+            except HTTPError as e:
+                if 400 <= e.response.status_code < 500:
+                    continue
+                else:
+                    raise e
+
+        if len(results) >= 1:
+            return results
+
+        return None
 
     def initialize(self) -> bool:
         qobuz_bundle = bundle.Bundle()
@@ -48,39 +134,111 @@ class QobuzConnection(AuthenticatedConnection):
         return success
 
 
+def _download(filename: Path, url):
+    r = requests.get(url, allow_redirects=True, stream=True)
+    total = int(r.headers.get("content-length", 0))
+    download_size = 0
+    with open(filename, "wb") as file:
+        for data in r.iter_content(chunk_size=1024):
+            size = file.write(data)
+            download_size += size
+
+    if total != download_size:
+        # https://stackoverflow.com/questions/69919912/requests-iter-content-thinks-file-is-complete-but-its-not
+        raise ConnectionError("File download was interrupted for " + str(filename))
+
+
 class QobuzProvider(BaseProvider, MetadataProviderInterface, AudioProviderInterface):
     _name = "qobuz"
     _pretty_name = "Qobuz"
 
     _default_options = {
         "quality": 6,
-        "email": None,
-        "password": None,
         "downgrade_quality": False,
     }
 
     client: QobuzClient
 
+    @staticmethod
+    def _get_title(data: dict) -> str:
+        album_title = data["title"]
+        version = data.get("version")
+        if version:
+            album_title = (
+                f"{album_title} ({version})"
+                if version.lower() not in album_title.lower()
+                else album_title
+            )
+        return album_title
+
+    def _get_track_url(self, id: str, format_id: int, secret=None):
+        unix = time.time()
+        track_id = id
+        fmt_id = format_id
+        if int(fmt_id) not in (5, 6, 7, 27):
+            raise ValueError("Invalid quality id: choose between 5, 6, 7 or 27")
+        r_sig = "trackgetFileUrlformat_id{}intentstreamtrack_id{}{}{}".format(
+            fmt_id, track_id, unix, self.client.sec if secret is None else secret
+        )
+        r_sig_hashed = hashlib.md5(r_sig.encode("utf-8")).hexdigest()
+        params = {
+            "request_ts": unix,
+            "request_sig": r_sig_hashed,
+            "track_id": track_id,
+            "format_id": fmt_id,
+            "intent": "stream",
+        }
+
+        return self.client.request("track/getFileUrl", **params)
+
+    def _is_quality_met(self, song_info) -> bool:
+        if int(self.options["quality"]) != 5:
+            restrictions = song_info.get("restrictions")
+            if isinstance(restrictions, list):
+                if any(
+                    restriction.get("code") == QL_DOWNGRADE
+                    for restriction in restrictions
+                ):
+                    return False
+
+        return True
+
     def fetch_album(self, id: str) -> Album:
-        pass
+        result = self.client.request("album/get", album_id=id)
+        return QobuzAlbum.from_provider(result)
 
     def fetch_artist(self, id: str) -> Artist:
-        pass
+        result = self.client.request("artist/get", artist_id=id)
+        return QobuzArtist.from_provider(result)
 
     def fetch_list_songs(self, id: str) -> list[Song]:
-        pass
+        resource_type = self.connection.get_resource_type(id)
+        if resource_type == ResourceType.PLAYLIST:
+            result = self.client.request(
+                "playlist/get",
+                playlist_id=id,
+                extra="tracks",
+            )
+            return QobuzSong.from_provider_list(result["tracks"]["items"])
+        elif resource_type == ResourceType.ALBUM:
+            result = self.client.request("album/get", album_id=id)
+            return QobuzSong.from_provider_list(result["tracks"]["items"])
+
+        raise ValueError(f"ID {id} is not a valid playlist or album ID.")
 
     def fetch_playlist(self, id: str) -> Playlist:
-        pass
+        result = self.client.request("playlist/get", playlist_id=id)
+        return QobuzPlaylist.from_provider(result)
 
     def fetch_song(self, id: str) -> Song:
-        pass
+        result = self.client.request("track/get", track_id=id)
+        return QobuzSong.from_provider(result)
 
     def fetch_user(self, id: str) -> User:
-        pass
+        raise UnsupportedException("Qobuz does not support user fetch requests.")
 
     def search(
-        self, query: str, accepted_types: list[ResourceType] = None
+        self, query: str, accepted_types: list[ResourceType] = None, limit=20
     ) -> List[SearchResult]:
         if accepted_types is None:
             accepted_types = [ResourceType.SONG]
@@ -91,7 +249,7 @@ class QobuzProvider(BaseProvider, MetadataProviderInterface, AudioProviderInterf
         for t in accepted_types:
             t_ = RESOURCE_TYPE_MAP[t]
             endpoint = f"{t_}/search"
-            result = self.client.request(endpoint, query=query, limit=20, offset=0)
+            result = self.client.request(endpoint, query=query, limit=limit, offset=0)
 
             results[t] = result[t_.lower() + "s"]["items"]
 
