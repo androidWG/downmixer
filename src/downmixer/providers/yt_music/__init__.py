@@ -201,7 +201,7 @@ class YTMusicProvider(
 
     def download_song(
         self, result: SearchResult[Song] | str, path: Path
-    ) -> Optional[Download]:
+    ) -> Optional[LocalFile]:
         self.logger.info(
             f"Starting download for search result '{result.item.title}' with URL {result.download_url}"
         )
