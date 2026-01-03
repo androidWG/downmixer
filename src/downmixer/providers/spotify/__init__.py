@@ -158,7 +158,6 @@ class SpotifyProvider(
         match resource_type:
             case ResourceType.PLAYLIST:
                 results = _get_all(self.client.playlist_items, limit=50, playlist_id=id)
-
                 return SpotifySong.from_provider_list(results)
             case ResourceType.ALBUM:
                 album_info = self.client.album(id)

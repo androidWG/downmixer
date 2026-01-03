@@ -6,6 +6,7 @@ import yt_dlp
 import ytmusicapi
 from ytmusicapi.exceptions import YTMusicServerError, YTMusicUserError
 
+from downmixer.file_tools import AudioCodecs
 from downmixer.providers import BaseProvider, Connection
 from downmixer.providers.interfaces import (
     AudioProviderInterface,
@@ -84,6 +85,7 @@ class YTMusicProvider(
 
     _name = "yt_music"
     _pretty_name = "YouTube Music"
+
     _default_options = {
         "encoding": "UTF-8",
         "format": "bestaudio",
@@ -199,7 +201,7 @@ class YTMusicProvider(
         result = self.client.get_library_songs()
         return YTMusicSong.from_provider_list(result)
 
-    def download_song(
+    def fetch_audio(
         self, result: SearchResult[Song] | str, path: Path
     ) -> Optional[LocalFile]:
         self.logger.info(
@@ -226,3 +228,6 @@ class YTMusicProvider(
             audio_codec=AudioCodecs(downloaded["acodec"]),
             size=p.stat().st_size,
         )
+
+    def is_downloadable(self, song: Song) -> bool:
+        pass
