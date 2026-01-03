@@ -20,7 +20,16 @@ class SearchResult(Generic[T]):
     def resource_type(self) -> ResourceType:
         return type(self.result).get_resource_type()
 
+    def __getattr__(self, name: str):
+        """Delegate attribute access to the wrapped result object."""
+        return getattr(self.result, name)
 
+    def __dir__(self):
+        """Include wrapped result's attributes in dir() for better introspection/IDE completion."""
+        return sorted(set(super().__dir__() + list(dir(self.result))))
+
+
+@deprecated("Use SearchResult instead")
 @dataclass
 class AudioSearchResult:
     """Holds data about a result from a `BaseAudioProvider` instance."""
