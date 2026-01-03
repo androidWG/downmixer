@@ -68,6 +68,26 @@ class QobuzClient:
         r.raise_for_status()
         return r.json()
 
+    def _test_secret(self, sec):
+        try:
+            # TODO: fix this and implement it on initialize of Connection
+            self.request("track", 5, sec=sec)
+            return True
+        except InvalidAppSecretError:
+            return False
+
+    def _get_secrets(self):
+        for secret in self.secrets:
+            if not secret:
+                continue
+
+            if self._test_secret(secret):
+                self.sec = secret
+                break
+
+        if self.sec is None:
+            raise InvalidAppSecretError("Can't find any valid app secret.\n")
+
 
 class InvalidAppSecretError(BaseException):
     pass
