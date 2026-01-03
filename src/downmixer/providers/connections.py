@@ -69,7 +69,7 @@ class AuthenticatedConnection(Connection):
     def require_authentication(self, func):
         @wraps(func)
         def wrapper(*args, **kwargs):
-            if not self.authenticated or not self.initialized:
+            if not self._authenticated or not self._initialized:
                 raise NotAuthenticatedException(
                     "This platform requires authentication to perform this action."
                 )
