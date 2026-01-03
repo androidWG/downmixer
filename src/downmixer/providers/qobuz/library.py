@@ -67,7 +67,7 @@ class QobuzAlbum(Album):
             QobuzAlbum: The converted album instance.
         """
         return Album(
-            id=data.get("qobuz_id"),
+            id=data.get("id"),
             name=data.get("title"),
             track_count=data.get("tracks_count"),
             date=data.get("released_at"),
