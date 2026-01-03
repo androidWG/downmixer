@@ -17,6 +17,7 @@ class SearchResult(Generic[T]):
 
     provider: str
     result: T
+    source: Optional[T] = None
 
     @property
     def resource_type(self) -> ResourceType:
