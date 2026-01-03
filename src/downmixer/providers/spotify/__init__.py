@@ -218,13 +218,11 @@ class SpotifyProvider(
                 SearchResult(self.name, SpotifyAlbum.from_provider(i))
                 for i in results["albums"]["items"]
             ]
-
         if results.get("playlists", None):
             parsed_results += [
                 SearchResult(self.name, SpotifyPlaylist.from_provider(i))
                 for i in results["playlists"]["items"]
             ]
-
         if results.get("artists", None):
             parsed_results += [
                 SearchResult(self.name, SpotifyArtist.from_provider(i))
