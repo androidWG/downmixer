@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Generic, TypeVar, Union
+from typing import Generic, Optional, TypeVar, Union
+from warnings import deprecated
+
 
 from downmixer.matching import MatchQuality, MatchResult
-from downmixer.types.library import Album, Artist, Playlist, ResourceType, Song, User
+from downmixer.types.library import *
 
-T = TypeVar("T", bound=Union[Album, Artist, Playlist, Song, User])
+T = TypeVar("T", bound=BaseLibraryItem)
 
 
 @dataclass
@@ -54,6 +56,7 @@ class AudioSearchResult:
             return self.result_song
 
 
+@deprecated("Use SearchResult instead")
 @dataclass
 class LyricsSearchResult:
     """Holds data about a result from a `BaseLyricsProvider` instance."""
@@ -65,6 +68,7 @@ class LyricsSearchResult:
     url: str
 
 
+@deprecated("Use SearchResult instead")
 @dataclass
 class InfoSearchResult:
     """Holds data about a result from a `BaseInfoProvider` instance."""
@@ -75,6 +79,7 @@ class InfoSearchResult:
     match: MatchResult | None = None
 
 
+@deprecated("Use SearchResult instead")
 @dataclass
 class InfoSearchResultList:
     """Holds data about multiple results from a `BaseInfoProvider` instance.
