@@ -117,7 +117,7 @@ class SpotifySong(Song):
         else:
             album = None
 
-        return cls(
+        return Song(
             available_markets=data["available_markets"],
             name=data["name"],
             artists=SpotifyArtist.from_provider_list(data["artists"]),
@@ -172,7 +172,7 @@ class SpotifyPlaylist(Playlist):
         Returns:
             SpotifyPlaylist: The converted playlist instance.
         """
-        return cls(
+        return Playlist(
             name=data["name"],
             description=data["description"],
             tracks=(
