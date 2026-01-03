@@ -122,7 +122,45 @@ class QobuzProvider(BaseProvider, MetadataProviderInterface, AudioProviderInterf
     def fetch_audio(
         self, song: SearchResult[Song] | str, path: Path
     ) -> Optional[LocalFile]:
-        pass
+        song_id = song.id
+        parse = self._get_track_url(song_id, self.options["quality"])
+
+        if "sample" in parse or not parse["sampling_rate"]:
+            self.logger.info(f"Demo. Skipping")
+            return None
+
+        quality_met = self._is_quality_met(parse)
+
+        if not self.options["downgrade_quality"] and not quality_met:
+            self.logger.info(
+                f"Skipping {song.title} as it doesn't meet quality requirement."
+            )
+            return None
+
+        is_mp3 = True if int(self.options["quality"]) == 5 else False
+        extension = ".mp3" if is_mp3 else ".flac"
+
+        try:
+            url = parse["url"]
+        except KeyError:
+            self.logger.warning(f"Track not available for download")
+            return None
+
+        filename: Path = path.joinpath(str(song.id) + extension)
+
+        _download(filename, url)
+        self.logger.info(f"Completed")
+
+        bitrate = (parse["bit_depth"] * (parse["sampling_rate"] * 1000) * 2) / 1000
+
+        return LocalFile(
+            source=song.result,
+            original=song.source,
+            path=filename,
+            bitrate=bitrate,
+            size=path.stat().st_size,
+            audio_codec=AudioCodecs(extension[1:]),
+        )
 
     def is_downloadable(self, song: Song) -> bool:
         pass
