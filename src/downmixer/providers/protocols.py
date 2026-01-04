@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from abc import abstractmethod, ABCMeta
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Protocol, runtime_checkable
 
 from downmixer.types.library import *
 from downmixer.types.processing import LocalFile
@@ -17,8 +17,8 @@ class IncompleteSupportWarning(Warning):
     pass
 
 
-class MetadataProviderInterface(metaclass=ABCMeta):
-    @abstractmethod
+@runtime_checkable
+class SupportsMetadata(Protocol):
     def search(
         self, query: str, accepted_types: list[ResourceType] = None
     ) -> List[SearchResult]:
@@ -56,7 +56,8 @@ class MetadataProviderInterface(metaclass=ABCMeta):
         raise NotImplementedError
 
 
-class AudioProviderInterface(metaclass=ABCMeta):
+@runtime_checkable
+class SupportsAudioDownload(Protocol):
     @abstractmethod
     def is_downloadable(self, song: Song) -> bool:
         raise NotImplementedError
@@ -79,7 +80,8 @@ class AudioProviderInterface(metaclass=ABCMeta):
         raise NotImplementedError
 
 
-class LibraryProviderInterface(metaclass=ABCMeta):
+@runtime_checkable
+class SupportsLibrary(Protocol):
     @abstractmethod
     def fetch_user_playlists(self) -> list[Playlist]:
         """Retrieves the all the user's playlists in a list.
@@ -118,7 +120,8 @@ class LibraryProviderInterface(metaclass=ABCMeta):
         raise NotImplementedError
 
 
-class LyricsProviderInterface(metaclass=ABCMeta):
+@runtime_checkable
+class SupportsLyrics(Protocol):
     @abstractmethod
     def fetch_lyrics(self, song: Song | str) -> str:
         """Fetch lyrics for a given song and artist."""

@@ -11,10 +11,10 @@ from warnings import deprecated
 
 from downmixer import utils
 from downmixer.providers.connections import Connection, NotConnectedException
-from downmixer.providers.interfaces import (
-    AudioProviderInterface,
-    LibraryProviderInterface,
-    LyricsProviderInterface,
+from downmixer.providers.protocols import (
+    SupportsAudioDownload,
+    SupportsLibrary,
+    SupportsLyrics,
 )
 from downmixer.types import LoggerLike
 from downmixer.types.exceptions import NotInitializedError

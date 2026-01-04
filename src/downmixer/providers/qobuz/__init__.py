@@ -7,11 +7,10 @@ import requests
 from requests import HTTPError
 
 from downmixer.file_tools import AudioCodecs
-from downmixer.providers import AudioProviderInterface, BaseProvider
+from downmixer.providers import BaseProvider
 from downmixer.providers.connections import AuthenticatedConnection
-from downmixer.providers.interfaces import (
+from downmixer.providers.protocols import (
     IncompleteSupportWarning,
-    MetadataProviderInterface,
     UnsupportedException,
 )
 from downmixer.providers.qobuz import bundle
@@ -148,7 +147,7 @@ def _download(filename: Path, url):
         raise ConnectionError("File download was interrupted for " + str(filename))
 
 
-class QobuzProvider(BaseProvider, MetadataProviderInterface, AudioProviderInterface):
+class QobuzProvider(BaseProvider):
     _name = "qobuz"
     _pretty_name = "Qobuz"
 

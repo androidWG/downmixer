@@ -11,10 +11,6 @@ from downmixer.providers import (
     BaseProvider,
 )
 from downmixer.providers.connections import AuthenticatedConnection
-from downmixer.providers.interfaces import (
-    LibraryProviderInterface,
-    MetadataProviderInterface,
-)
 from downmixer.providers.spotify.library import *
 from downmixer.types import LoggerLike
 from downmixer.types.library import *
@@ -132,9 +128,7 @@ class SpotifyConnection(AuthenticatedConnection):
             return list(RESOURCE_TYPE_MAP.keys())[index]
 
 
-class SpotifyProvider(
-    BaseProvider, MetadataProviderInterface, LibraryProviderInterface
-):
+class SpotifyProvider(BaseProvider):
     _name = "spotify"
     _pretty_name = "Spotify"
 

@@ -8,11 +8,6 @@ from ytmusicapi.exceptions import YTMusicServerError, YTMusicUserError
 
 from downmixer.file_tools import AudioCodecs
 from downmixer.providers import BaseProvider, Connection
-from downmixer.providers.interfaces import (
-    AudioProviderInterface,
-    LibraryProviderInterface,
-    MetadataProviderInterface,
-)
 from downmixer.providers.yt_music.library import *
 from downmixer.types.library import *
 from downmixer.types.processing import LocalFile
@@ -75,12 +70,7 @@ class YTMusicBasicConnection(Connection):
         return self._initialized
 
 
-class YTMusicProvider(
-    BaseProvider,
-    MetadataProviderInterface,
-    LibraryProviderInterface,
-    AudioProviderInterface,
-):
+class YTMusicProvider(BaseProvider):
     """YouTube Music provider class."""
 
     _name = "yt_music"
