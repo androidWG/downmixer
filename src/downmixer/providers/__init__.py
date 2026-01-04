@@ -8,7 +8,7 @@ import logging
 import pkgutil
 import sys
 from pathlib import Path
-from typing import Optional, Protocol
+from typing import Any, Optional, Protocol
 
 from downmixer import utils
 from downmixer.providers.connections import Connection, NotConnectedException
@@ -67,7 +67,7 @@ class BaseProvider:
             NotInitializedError()
 
 
-def get_all_providers() -> list[type[BaseProvider]]:
+def list_providers() -> list[type[BaseProvider]]:
     providers_path = str(Path(__file__).parent.absolute())
     current_package_name = sys.modules[__name__].__name__
 
@@ -87,7 +87,8 @@ def get_all_providers() -> list[type[BaseProvider]]:
     return loaded
 
 
-def get_all_protocols() -> list[type[Protocol]]:
+# noinspection PyProtocol
+def list_protocols() -> list[type[Protocol]]:
     current_package_name = sys.modules[__name__].__name__
 
     imported = importlib.import_module(f"{current_package_name}.protocols")
@@ -98,5 +99,21 @@ def get_all_protocols() -> list[type[Protocol]]:
 
         if issubclass(obj, Protocol) and obj is not Protocol:
             found.append(obj)
+
+    return found
+
+
+def get_supported_protocols() -> dict[type[Protocol], list[type[BaseProvider]]]:
+    provider_list = list_providers()
+    protocol_list = list_protocols()
+
+    found = {}
+    for proto in protocol_list:
+        for provider in provider_list:
+            if isinstance(provider, proto):
+                if proto not in found:
+                    found[proto] = [provider]
+                else:
+                    found[proto].append(provider)
 
     return found
