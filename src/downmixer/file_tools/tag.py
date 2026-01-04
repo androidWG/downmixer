@@ -6,32 +6,34 @@ from urllib.request import urlopen
 
 import mutagen
 from mutagen.easyid3 import EasyID3
+
 # noinspection PyProtectedMember
 from mutagen.id3 import APIC, ID3, USLT
 
-from downmixer.types.processing import Download
+from downmixer.types.processing import LocalFile
 
 logger = logging.getLogger("downmixer").getChild(__name__)
 
 
-def tag_download(download: Download, custom_tags: dict[str, str] | None = None):
+def tag_download(local_file: LocalFile, custom_tags: dict[str, str] | None = None):
     """Tag the Download with metadata from its `song` attribute, overriding existing metadata.
 
     Args:
-        download (Download): Downloaded file to be tagged with song data.
+        local_file (Download): Downloaded file to be tagged with song data.
         custom_tags (dict[str, str] | None): Dictionary of custom tags to add to the file.
     """
-    logger.info(f"Tagging file {download.filename}")
-    _save_easy_tag(download, custom_tags=custom_tags)
+    logger.info(f"Tagging file {local_file.path}")
+    _save_easy_tag(local_file, custom_tags=custom_tags)
 
     has_cover = (
-        download.song.album.cover is not None and len(download.song.album.cover) != 0
+        local_file.song.album.cover is not None
+        and len(local_file.song.album.cover) != 0
     )
-    if download.song.lyrics or has_cover:
-        _save_advanced_tag(download, has_cover)
+    if local_file.song.lyrics or has_cover:
+        _save_advanced_tag(local_file, has_cover)
 
 
-def _save_easy_tag(download: Download, custom_tags: dict[str, str] | None = None):
+def _save_easy_tag(local_file: LocalFile, custom_tags: dict[str, str] | None = None):
     # Create keys before instance creation
     if custom_tags:
         logger.debug("Adding custom tags")
@@ -41,23 +43,26 @@ def _save_easy_tag(download: Download, custom_tags: dict[str, str] | None = None
 
             EasyID3.RegisterTXXXKey(key, key.upper())
 
-    easy_id3 = mutagen.File(download.filename, easy=True)
+    easy_id3 = mutagen.File(local_file.path, easy=True)
 
     logger.debug("Deleting old tag information")
     easy_id3.delete()
 
-    logger.debug(f"Filling with info from attached song '{download.song.title}'")
-    easy_id3["title"] = download.song.name
-    easy_id3["titlesort"] = download.song.name
-    easy_id3["artist"] = download.song.all_artists
-    easy_id3["isrc"] = _return_if_valid(download.song.isrc)
-    easy_id3["album"] = _return_if_valid(download.song.album.name)
-    easy_id3["date"] = _return_if_valid(download.song.date)
-    easy_id3["originaldate"] = _return_if_valid(download.song.date)
-    easy_id3["albumartist"] = _return_if_valid(download.song.album.artists)
+    # TODO: change this to allow choosing between tagging with original or result song
+    song = local_file.source
+
+    logger.debug(f"Filling with info from attached song '{song.title}'")
+    easy_id3["title"] = song.name
+    easy_id3["titlesort"] = song.name
+    easy_id3["artist"] = song.all_artists
+    easy_id3["isrc"] = _return_if_valid(song.isrc)
+    easy_id3["album"] = _return_if_valid(song.album.name)
+    easy_id3["date"] = _return_if_valid(song.date)
+    easy_id3["originaldate"] = _return_if_valid(song.date)
+    easy_id3["albumartist"] = _return_if_valid(song.album.artists)
     easy_id3["tracknumber"] = [
-        _return_if_valid(download.song.track_number),
-        _return_if_valid(download.song.album.track_count),
+        _return_if_valid(song.track_number),
+        _return_if_valid(song.album.track_count),
     ]
     # TODO: include all tags possible here, grab them from youtube/spotify if needed
     for key, value in custom_tags.items() if custom_tags else {}:
@@ -68,15 +73,18 @@ def _save_easy_tag(download: Download, custom_tags: dict[str, str] | None = None
     easy_id3.save()
 
 
-def _save_advanced_tag(download: Download, has_cover: bool):
-    id3 = ID3(download.filename)
-    if download.song.lyrics:
+def _save_advanced_tag(local_file: LocalFile, has_cover: bool):
+    id3 = ID3(local_file.path)
+    if local_file.original.lyrics:
         logger.debug("Adding lyrics")
         id3["USLT::'eng'"] = USLT(
-            encoding=3, lang="eng", desc="Unsynced Lyrics", text=download.song.lyrics
+            encoding=3,
+            lang="eng",
+            desc="Unsynced Lyrics",
+            text=local_file.original.lyrics,
         )
     if has_cover:
-        url = download.song.album.cover
+        url = local_file.original.album.cover
         logger.debug(f"Downloading cover image from URL {url}")
 
         with urlopen(url) as raw_image:

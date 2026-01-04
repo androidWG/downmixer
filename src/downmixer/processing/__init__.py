@@ -11,13 +11,13 @@ from typing import Type
 from downmixer.file_tools import tag, utils
 from downmixer.file_tools.convert import Converter
 from downmixer.providers import BaseAudioProvider, BaseInfoProvider, BaseLyricsProvider
-from downmixer.types.processing import Download
+from downmixer.types.processing import LocalFile
 
 logger = logging.getLogger("downmixer").getChild(__name__)
 
 
-async def _convert_download(download: Download) -> Download:
-    converter = Converter(download)
+async def _convert_download(local_file: LocalFile) -> LocalFile:
+    converter = Converter(local_file)
     return await converter.convert()
 
 
@@ -59,12 +59,12 @@ class BasicProcessor:
         self.max_retries = max_retries
         self.semaphore = asyncio.Semaphore(threads)
 
-    async def _get_lyrics(self, download: Download):
+    async def _get_lyrics(self, local_file: LocalFile):
         # TODO: Test if lyrics are actually working
-        lyrics_results = await self.lyrics_provider.search(download.song)
+        lyrics_results = await self.lyrics_provider.search(local_file.original)
         if lyrics_results is not None:
             lyrics = await self.lyrics_provider.get_lyrics(lyrics_results[0])
-            download.song.lyrics = lyrics
+            local_file.original.lyrics = lyrics
 
     async def pool_processing(self, song_id: str):
         async with self.semaphore:
@@ -114,11 +114,9 @@ class BasicProcessor:
         tag.tag_download(converted)
 
         new_name = (
-            utils.make_sane_filename(converted.song.title) + converted.filename.suffix
+            utils.make_sane_filename(converted.original.title) + converted.path.suffix
         )
 
         self.output_folder.mkdir(parents=True, exist_ok=True)
-        logger.debug(
-            f"Moving file from '{converted.filename}' to '{self.output_folder}'"
-        )
-        shutil.move(converted.filename, self.output_folder.joinpath(new_name))
+        logger.debug(f"Moving file from '{converted.path}' to '{self.output_folder}'")
+        shutil.move(converted.path, self.output_folder.joinpath(new_name))
