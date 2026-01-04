@@ -221,3 +221,7 @@ class YTMusicProvider(BaseProvider):
 
     def is_downloadable(self, song: Song) -> bool:
         pass
+
+
+def get_provider() -> type[YTMusicProvider]:
+    return YTMusicProvider

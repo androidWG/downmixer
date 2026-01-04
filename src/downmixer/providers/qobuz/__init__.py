@@ -321,3 +321,7 @@ class QobuzProvider(BaseProvider):
 
     def is_downloadable(self, song: Song) -> bool:
         pass
+
+
+def get_provider() -> type[QobuzProvider]:
+    return QobuzProvider

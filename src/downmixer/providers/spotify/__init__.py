@@ -240,3 +240,7 @@ class SpotifyProvider(BaseProvider):
     def fetch_user_songs(self) -> list[Song]:
         results = _get_all(self.client.current_user_saved_tracks, limit=50)
         return SpotifySong.from_provider_list(results)
+
+
+def get_provider() -> type[SpotifyProvider]:
+    return SpotifyProvider
