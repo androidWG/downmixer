@@ -8,7 +8,7 @@ import logging
 import pkgutil
 import sys
 from pathlib import Path
-from typing import Any, Optional, Protocol
+from typing import Optional, Protocol
 
 from downmixer import utils
 from downmixer.providers.connections import Connection, NotConnectedException
@@ -103,9 +103,14 @@ def list_protocols() -> list[type[Protocol]]:
     return found
 
 
-def get_supported_protocols() -> dict[type[Protocol], list[type[BaseProvider]]]:
+def get_protocols_and_providers(
+    *proto: type[Protocol],
+) -> dict[type[Protocol], list[type[BaseProvider]]]:
+    if proto:
+        protocol_list = proto
+    else:
+        protocol_list = list_protocols()
     provider_list = list_providers()
-    protocol_list = list_protocols()
 
     found = {}
     for proto in protocol_list:
