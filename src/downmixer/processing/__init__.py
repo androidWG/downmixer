@@ -10,11 +10,11 @@ from typing import Type, Union
 
 from downmixer.file_tools import tag, utils
 from downmixer.file_tools.convert import Converter
-from downmixer.providers import SupportsLibrary
+from downmixer.providers import BaseProvider, SupportsLibrary
 from downmixer.providers.protocols import (
+    SupportsAudioDownload,
     SupportsLyrics,
     SupportsMetadata,
-    SupportsAudioDownload,
 )
 from downmixer.types.library import ResourceType
 from downmixer.types.processing import LocalFile
@@ -30,9 +30,9 @@ async def _convert_download(local_file: LocalFile) -> LocalFile:
 class BasicProcessor:
     def __init__(
         self,
-        info_provider: Union[SupportsMetadata, SupportsLibrary],
-        audio_provider: Union[SupportsMetadata, SupportsAudioDownload],
-        lyrics_provider: Union[SupportsMetadata, SupportsLyrics],
+        info_provider: Union[BaseProvider, SupportsMetadata, SupportsLibrary],
+        audio_provider: Union[BaseProvider, SupportsMetadata, SupportsAudioDownload],
+        lyrics_provider: Union[BaseProvider, SupportsMetadata, SupportsLyrics],
         output_folder: Path,
         temp_folder: Path,
         threads: int = 3,
