@@ -348,3 +348,4 @@ poetry.toml
 
 cookies*
 /output/
+/.claude/
