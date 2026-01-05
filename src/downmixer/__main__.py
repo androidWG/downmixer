@@ -6,11 +6,18 @@ import os
 import tempfile
 import time
 from pathlib import Path
+from typing import Any, Protocol
 
 from downmixer import log, processing, providers
+from downmixer.providers import SupportsAudioDownload, SupportsLibrary
+from downmixer.providers.protocols import SupportsLyrics
 from downmixer.types.library import ResourceType
 
 logger = logging.getLogger("downmixer").getChild(__name__)
+
+
+def get_choices(proto: type[Protocol]) -> list[Any]:
+    return [x.__name__ for x in providers.get_protocols_and_providers(proto).values()]
 
 parser = argparse.ArgumentParser(
     prog="downmixer", description="Easily sync tracks from any streaming service."
@@ -35,13 +42,15 @@ parser.add_argument(
     dest="output",
     help="Path to the folder in which the final processed files will be placed.",
 )
+
+choices = get_choices()
 parser.add_argument(
     "-ip",
     "--info-provider",
     type=str,
-    default="SpotifyInfoProvider",
-    choices=[x.__name__ for x in providers.get_all_info_providers()],
-    help=f"Info provider extending BaseInfoProvider to use. Defaults to 'SpotifyInfoProvider'.",
+    default="SpotifyProvider",
+    choices=get_choices(SupportsLibrary),
+    help=f"Info provider extending BaseProvider to use. Defaults to 'SpotifyProvider'.",
 )
 parser.add_argument(
     "-ip-settings",
@@ -54,9 +63,9 @@ parser.add_argument(
     "-ap",
     "--audio-provider",
     type=str,
-    default="YouTubeMusicAudioProvider",
-    choices=[x.__name__ for x in providers.get_all_audio_providers()],
-    help=f"Audio provider extending BaseAudioProvider to use. Defaults to 'YouTubeMusicAudioProvider'.",
+    default="YTMusicProvider",
+    choices=get_choices(SupportsAudioDownload),
+    help=f"Audio provider extending BaseProvider to use. Defaults to 'YTMusicProvider'.",
 )
 parser.add_argument(
     "-ap-settings",
@@ -69,9 +78,9 @@ parser.add_argument(
     "-lp",
     "--lyrics-provider",
     type=str,
-    default="AZLyricsProvider",
-    choices=[x.__name__ for x in providers.get_all_lyrics_providers()],
-    help=f"Lyrics provider extending BaseLyricsProvider to use. Defaults to 'AZLyricsProvider'.",
+    default=None,
+    choices=get_choices(SupportsLyrics),
+    help=f"Lyrics provider extending BaseProvider to use. Defaults to None.",
 )
 parser.add_argument(
     "-lp-settings",
@@ -92,19 +101,20 @@ def command_line():
         with tempfile.TemporaryDirectory() as temp:
             logger.debug(f"temp folder: {temp}")
 
+            list_providers = providers.list_providers()
             selected_info_provider = [
                 x
-                for x in providers.get_all_info_providers()
+                for x in list_providers
                 if x.__name__ == args.info_provider
             ][0]
             selected_audio_provider = [
                 x
-                for x in providers.get_all_audio_providers()
+                for x in list_providers
                 if x.__name__ == args.audio_provider
             ][0]
             selected_lyrics_provider = [
                 x
-                for x in providers.get_all_lyrics_providers()
+                for x in list_providers
                 if x.__name__ == args.lyrics_provider
             ][0]
 
@@ -126,8 +136,7 @@ def command_line():
 
             processor = processing.BasicProcessor(
                 selected_info_provider(ip_settings),
-                selected_audio_provider,
-                ap_settings,
+                selected_audio_provider(ap_settings),
                 selected_lyrics_provider(lp_settings),
                 args.output,
                 Path(temp),
