@@ -14,9 +14,14 @@ from downmixer.types.processing import LocalFile
 
 logger = logging.getLogger("downmixer").getChild(__name__)
 
+# TODO: rework this module
+#   - add support for more file formats (FLAC, ALAC, OGG, WAV, etc.)
+#   - change this method to use only Song an Path attributes to reduce code dependency
+#   - is using matugen the best option? might be worth looking into ways of abstracting this process more
+
 
 def tag_download(local_file: LocalFile, custom_tags: dict[str, str] | None = None):
-    """Tag the Download with metadata from its `song` attribute, overriding existing metadata.
+    """Tag the Download with metadata from its `source` attribute, overriding existing metadata.
 
     Args:
         local_file (Download): Downloaded file to be tagged with song data.
@@ -26,15 +31,15 @@ def tag_download(local_file: LocalFile, custom_tags: dict[str, str] | None = Non
     _save_easy_tag(local_file, custom_tags=custom_tags)
 
     has_cover = (
-        local_file.song.album.cover is not None
-        and len(local_file.song.album.cover) != 0
+        local_file.source.album.cover is not None
+        and len(local_file.source.album.cover) != 0
     )
-    if local_file.song.lyrics or has_cover:
+    if local_file.source.lyrics or has_cover:
         _save_advanced_tag(local_file, has_cover)
 
 
 def _save_easy_tag(local_file: LocalFile, custom_tags: dict[str, str] | None = None):
-    # Create keys before instance creation
+    # Custom tags need to be created before their values are edited
     if custom_tags:
         logger.debug("Adding custom tags")
         for key, value in custom_tags.items():
