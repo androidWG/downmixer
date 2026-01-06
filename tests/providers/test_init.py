@@ -7,7 +7,7 @@ import pytest
 
 from downmixer.providers import (
     BaseProvider,
-    get_supported_protocols,
+    get_protocols_and_providers,
     list_protocols,
     list_providers,
 )
@@ -215,45 +215,45 @@ class TestListProtocols:
         assert len(result) == 4
 
 
-class TestGetSupportedProtocols:
-    """Tests for the get_supported_protocols() function."""
+class TestGetProtocolsAndProviders:
+    """Tests for the get_protocols_and_providers() function."""
 
     def test_returns_dict(self):
-        """Test that get_supported_protocols returns a dict."""
-        result = get_supported_protocols()
+        """Test that get_protocols_and_providers returns a dict."""
+        result = get_protocols_and_providers()
         assert isinstance(result, dict)
 
     def test_dict_keys_are_protocols(self):
         """Test that dict keys are Protocol classes."""
-        result = get_supported_protocols()
+        result = get_protocols_and_providers()
         for key in result.keys():
             assert isinstance(key, type)
             assert issubclass(key, Protocol)
 
     def test_dict_values_are_lists(self):
         """Test that dict values are lists of providers."""
-        result = get_supported_protocols()
+        result = get_protocols_and_providers()
         for value in result.values():
             assert isinstance(value, list)
 
     def test_with_specific_protocol(self):
-        """Test get_supported_protocols with a specific protocol."""
-        result = get_supported_protocols(SupportsMetadata)
+        """Test get_protocols_and_providers with a specific protocol."""
+        result = get_protocols_and_providers(SupportsMetadata)
         # Should only have SupportsMetadata as a key (if any providers support it)
         if result:
             assert SupportsMetadata in result or len(result) == 0
 
     def test_with_multiple_protocols(self):
-        """Test get_supported_protocols with multiple protocols."""
-        result = get_supported_protocols(SupportsMetadata, SupportsLibrary)
+        """Test get_protocols_and_providers with multiple protocols."""
+        result = get_protocols_and_providers(SupportsMetadata, SupportsLibrary)
         # Keys should only include the requested protocols
         for key in result.keys():
             assert key in [SupportsMetadata, SupportsLibrary]
 
     def test_no_args_uses_all_protocols(self):
         """Test that no arguments uses all available protocols."""
-        result_all = get_supported_protocols()
-        result_explicit = get_supported_protocols(*list_protocols())
+        result_all = get_protocols_and_providers()
+        result_explicit = get_protocols_and_providers(*list_protocols())
 
         # Both should have the same keys
         assert set(result_all.keys()) == set(result_explicit.keys())
