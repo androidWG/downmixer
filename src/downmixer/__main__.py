@@ -19,6 +19,7 @@ logger = logging.getLogger("downmixer").getChild(__name__)
 def get_choices(proto: type[Protocol]) -> list[Any]:
     return [x.__name__ for x in providers.get_protocols_and_providers(proto).values()]
 
+
 parser = argparse.ArgumentParser(
     prog="downmixer", description="Easily sync tracks from any streaming service."
 )
@@ -103,19 +104,13 @@ def command_line():
 
             list_providers = providers.list_providers()
             selected_info_provider = [
-                x
-                for x in list_providers
-                if x.__name__ == args.info_provider
+                x for x in list_providers if x.__name__ == args.info_provider
             ][0]
             selected_audio_provider = [
-                x
-                for x in list_providers
-                if x.__name__ == args.audio_provider
+                x for x in list_providers if x.__name__ == args.audio_provider
             ][0]
             selected_lyrics_provider = [
-                x
-                for x in list_providers
-                if x.__name__ == args.lyrics_provider
+                x for x in list_providers if x.__name__ == args.lyrics_provider
             ][0]
 
             ip_settings = (
