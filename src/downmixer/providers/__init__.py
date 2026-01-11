@@ -87,6 +87,10 @@ class BaseProvider:
     def change_connection(self, new: Connection) -> None:
         """Change the provider's Connection object, ensuring that it's ready attributes are set.
 
+        !!! warning
+            It's not guaranteed that a connection change will go well. None of the built-in providers have issues with
+            this, however be careful when using third-party or custom providers.
+
         Args:
             new (Connection): Connection object to be changed.
         """
