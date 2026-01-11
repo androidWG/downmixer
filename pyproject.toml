@@ -44,6 +44,7 @@ dev = [
     "griffe-modernized-annotations>=1.0.8",
     "griffe-inherited-docstrings>=1.1.2",
     "mkdocs-autorefs>=1.4.3",
+    "pygments>=2.19.2",
 ]
 
 [project.scripts]

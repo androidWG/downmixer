@@ -1,0 +1,6 @@
+[data-md-color-scheme="slate"] {
+    --md-default-bg-color: rgb(9, 10, 9);
+    --md-code-bg-color: rgb(24, 24, 37);
+    --md-code-bg-color--lighter: rgba(24, 24, 37, 0.3);
+    --md-code-bg-color--light: rgba(24, 24, 37, 0.5);
+}

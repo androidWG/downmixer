@@ -1,10 +1,9 @@
 # yaml-language-server: $schema=https://squidfunk.github.io/mkdocs-material/schema.json
 
 site_name: Downmixer Documentation
+site_url: https://neufter.pages.gay/downmixer
 
 plugins:
-  - search
-  - autorefs
   - mkdocstrings:
       default_handler: python
       handlers:
@@ -45,23 +44,30 @@ plugins:
             show_signature_annotations: true
             show_signature_type_parameters: true
             signature_crossrefs: true
+  - search
+  - autorefs
+  - awesome-pages
   - gen-files:
       scripts:
         - gen_pages.py
-  - awesome-pages
 
 theme:
   name: material
   logo: assets/icon_white.svg
   favicon: images/favicon.png
   palette:
+    # Palette toggle for automatic mode
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: fontawesome/solid/display
+        name: Switch to light mode
     # Palette toggle for light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: green
-      accent: green
+      accent: lime
       toggle:
-        icon: material/brightness-7
+        icon: fontawesome/solid/moon
         name: Switch to dark mode
     # Palette toggle for dark mode
     - media: "(prefers-color-scheme: dark)"
@@ -69,26 +75,45 @@ theme:
       primary: green
       accent: light green
       toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
+        icon: fontawesome/solid/sun
+        name: Switch to system preference
   font:
-    text: Inter
-    code: JetBrains Mono
+    text: Instrument Sans
+    code: DM Mono
+  icon:
+    menu: fontawesome/solid/bars
+    share: fontawesome/solid/share-nodes
+    close: fontawesome/solid/xmark
+    top: fontawesome/solid/angle-up
+    view: fontawesome/solid/file-code
+    admonition:
+      info: fontawesome/solid/info
+    previous: fontawesome/solid/angle-left
+    next: fontawesome/solid/angle-right
   features:
+    - content.code.select
+    - content.code.copy
     - search.suggest
     - search.highlight
+    - search.share
     - toc.follow
     - navigation.instant
     - navigation.instant.progress
+    - navigation.instant.prefetch
     - navigation.tracking
     - navigation.top
     - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.expand
     - navigation.footer
     - navigation.indexes
+    - navigation.instant.preview
 
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/header.css
+  - stylesheets/colors.css
+  - stylesheets/code.css
 
 extra_javascript:
   - javascripts/mathjax.js
@@ -103,11 +128,21 @@ markdown_extensions:
   - admonition
   - abbr
   - attr_list
+  - def_list
   - toc:
       title: On this page
       permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      use_pygments: true
+      pygments_lang_class: true
+      pygments_style: monokai
+      line_spans: __span
   - pymdownx.snippets:
       auto_append:
         - includes/abbreviations.md
   - pymdownx.arithmatex:
       generic: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
