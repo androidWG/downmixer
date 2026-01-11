@@ -41,6 +41,9 @@ dev = [
     "pytest-sugar>=1.1.1",
     "tox>=4.33.0",
     "pytest-cov>=7.0.0",
+    "griffe-modernized-annotations>=1.0.8",
+    "griffe-inherited-docstrings>=1.1.2",
+    "mkdocs-autorefs>=1.4.3",
 ]
 
 [project.scripts]

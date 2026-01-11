@@ -4,29 +4,46 @@ site_name: Downmixer Documentation
 
 plugins:
   - search
+  - autorefs
   - mkdocstrings:
       default_handler: python
       handlers:
         python:
           paths: [ src ]
           options:
-            members_order: source
-            show_submodules: true
+            # General
+            extensions:
+              - dataclasses
+              - griffe_inherited_docstrings
+              - griffe_modernized_annotations
             show_source: true
-            group_by_category: true
-            show_signature: false
-            docstring_section_style: spacy
-            show_signature_type_parameters: true
-#            merge_init_into_class: true
+            skip_local_inventory: true
+            # Headings
             show_symbol_type_heading: true
             show_symbol_type_toc: true
-            show_if_no_docstring: true
-            show_category_heading: true
+            parameter_headings: true
+            # Members
+            members_order: source
+            show_submodules: true
             summary:
               classes: true
               functions: false
               modules: true
               attributes: false
+            filters:
+              - "!logger"
+              - "!^_[^_]"
+            # Docstrings
+            docstring_section_style: spacy
+            merge_init_into_class: true
+            show_if_no_docstring: true
+            scoped_crossrefs: true
+            # Signatures
+            modernize_annotations: true
+            separate_signature: true
+            show_signature_annotations: true
+            show_signature_type_parameters: true
+            signature_crossrefs: true
   - gen-files:
       scripts:
         - gen_pages.py
@@ -64,6 +81,8 @@ theme:
     - navigation.instant.progress
     - navigation.tracking
     - navigation.top
+    - navigation.tabs
+    - navigation.expand
     - navigation.footer
     - navigation.indexes
 
