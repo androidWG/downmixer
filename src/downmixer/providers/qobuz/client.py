@@ -1,5 +1,4 @@
 import hashlib
-from collections.abc import Buffer
 
 import requests
 
@@ -28,7 +27,7 @@ class QobuzClient:
 
         self.logger = logger
 
-    def login(self, email: str, password: Buffer) -> bool:
+    def login(self, email: str, password: bytes) -> bool:
         params = {
             "email": email,
             "password": hashlib.md5(password).hexdigest(),
