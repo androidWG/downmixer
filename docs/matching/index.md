@@ -1,4 +1,6 @@
 ---
+hide:
+  - navigation
 search:
   boost: 2
 ---
