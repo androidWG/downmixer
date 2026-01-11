@@ -13,6 +13,7 @@ from typing import Optional
 
 from downmixer import utils
 from downmixer.types import LoggerLike
+from downmixer.types.exceptions import NotAuthenticatedException
 from downmixer.types.library import ResourceType
 from downmixer.utils.logging import ConsoleLogger
 
@@ -136,15 +137,3 @@ class AuthenticatedConnection(Connection):
             return func(*args, **kwargs)
 
         return wrapper
-
-
-class NotConnectedException(Exception):
-    """Exception raised when trying to use a provider without being connected."""
-
-    pass
-
-
-class NotAuthenticatedException(Exception):
-    """Exception raised when trying to use a provider without being authenticated."""
-
-    pass

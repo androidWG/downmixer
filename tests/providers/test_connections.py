@@ -7,9 +7,8 @@ import pytest
 from downmixer.providers.connections import (
     AuthenticatedConnection,
     Connection,
-    NotAuthenticatedException,
-    NotConnectedException,
 )
+from downmixer.types.exceptions import NotAuthenticatedException, NotConnectedException
 from downmixer.types.library import ResourceType
 
 

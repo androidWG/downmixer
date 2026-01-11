@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Optional, Protocol
 
 from downmixer import utils
-from downmixer.providers.connections import Connection, NotConnectedException
+from downmixer.providers.connections import Connection
 from downmixer.providers.protocols import (
     SupportsAudioDownload,
     SupportsLibrary,
@@ -83,6 +83,15 @@ class BaseProvider:
         self.client = self.connection.client
         if not self.connection.ready:
             NotInitializedError()
+
+    def change_connection(self, new: Connection) -> None:
+        """Change the provider's Connection object, ensuring that it's ready attributes are set.
+
+        Args:
+            new (Connection): Connection object to be changed.
+        """
+        self.connection = new
+        self.client = self.connection.client
 
     @classmethod
     def get_connections(cls) -> list[type[Connection]]:

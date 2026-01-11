@@ -48,7 +48,6 @@ class BasicProcessor:
         Args:
             info_provider (BaseInfoProvider): Class instance to use when searching an ID.
             audio_provider (Type[BaseAudioProvider]): Class reference to use when downloading songs.
-            audio_provider_settings (str, optional): JSON formatted settings for the BaseAudioProvider.
             lyrics_provider (BaseLyricsProvider): Class instance to use when downloading lyrics.
             output_folder (str): Folder path where the final file will be placed.
             temp_folder (str): Folder path where temporary files will be placed and removed from when processing
@@ -103,7 +102,8 @@ class BasicProcessor:
         await asyncio.gather(*tasks)
 
     async def process_song(self, song_id: str):
-        """Searches and downloads a single song based on data provided by a `BaseInfoProvider`.
+        """Searches and downloads a single song based on data provided by a `BaseProvider` implementing
+        `SupportsMetadata` and another implementing `SupportsAudioDownload`.
 
         Args:
             song_id (str): Valid ID of a single track.
