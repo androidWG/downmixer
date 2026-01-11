@@ -19,34 +19,33 @@ from downmixer.types.library import Artist, Song
 
 class MatchQuality(Enum):
     """Thresholds to consider when getting the quality of a match. Values are based on the sum of all matches - if
-    all are perfect, equals to 500.
-
-    ## Perfect (score equals 500)
-    Both songs are exactly the same.
-
-    ## Great (score over 475)
-    Extremely likely songs are the same. Different platforms usually have small discrepancies in the matching value.
-
-    ## Good (score over 400)
-    Likely a different version of the same song, like a live version for example.
-
-    ## Mediocre (score over 300)
-    Probably a cover from another artist or something else from the same artist.
-
-    ## Bad (score over 0)
-    Not the same song.
-    """
+    all are perfect, equals to 500."""
 
     PERFECT = 500
+    """Both songs are exactly the same."""
     GREAT = 475
+    """Extremely likely songs are the same. Different platforms usually have small discrepancies in the matching value."""
     GOOD = 400
+    """Likely a different version of the same song, like a live version for example."""
     MEDIOCRE = 300
+    """Probably a cover from another artist or something else from the same artist."""
     BAD = 0
+    """Not the same song."""
 
 
 @dataclass
 class MatchResult:
-    """Holds match results and provides convenient property methods to get/calculate quality and match score."""
+    """Holds match results and provides convenient property methods to get/calculate quality and match score.
+
+    Attributes:
+        method: Comparison method used, such as `QRatio` from RapidFuzz.
+        name_match: Score for similarity in the song's names.
+        title_match: Score for similarity in the song's titles, taken from the `Song.title` property.
+        artists_match: Score for similarity in the original song's artists, compared against the result song's.
+        result_artists_matches: Score for similarity in the result song's artists, compared against the original song's.
+        album_match: Score for similarity in the song's albums.
+        length_match: Score for similarity in the song's lengths. Score is scaled according to the equation $y=1-(f*x^2)$, where $f$ is an arbitrary "falloff" value.
+    """
 
     method: str
     name_match: float
@@ -58,7 +57,7 @@ class MatchResult:
 
     @property
     def quality(self) -> MatchQuality:
-        """Returns the match quality from the enum `MatchQuality`."""
+        """Returns the match quality from the enum `MatchQuality` based on the sum of points."""
         result = MatchQuality.PERFECT
         previous = MatchQuality.PERFECT
         for q in MatchQuality:
@@ -186,8 +185,10 @@ def _match_artist_list(
 
 
 def _match_length(len1: float, len2: float, ceiling: int = 120):
-    """Plots the difference between `len1` and `len2` in a [graph](https://www.desmos.com/calculator/3guvoyxg4z) and
+    """Calculates the difference between `len1` and `len2` using an equation and
     returns the y value of this graph. The `ceiling` parameter defines the scale of the x-axis.
+
+    See the [`utils.ease`](./utils/#downmixer.matching.utils.ease)
     """
     x = downmixer.matching.utils.remap(abs(len1 - len2), 0, ceiling, 0, 1)
     y = downmixer.matching.utils.ease(x) * 100

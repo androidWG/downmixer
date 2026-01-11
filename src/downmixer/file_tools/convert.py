@@ -12,6 +12,8 @@ logger = logging.getLogger("downmixer").getChild(__name__)
 
 
 class Converter:
+    """A convenience class to convert a local file to another format using ffmpeg."""
+
     def __init__(
         self, local_file: LocalFile, format: Format = Format.MP3, bitrate: str = "256k"
     ):

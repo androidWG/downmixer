@@ -26,6 +26,21 @@ logger = logging.getLogger("downmixer").getChild(__name__)
 
 
 class BaseProvider:
+    """Base class for all music providers.
+
+    Providers are the main interface for interacting with music services. Each provider
+    must define a `_name`, `_pretty_name` (publicly accessible via properties), and implement the required protocol
+    methods for their supported capabilities.
+
+    Additionally, a provider can specify default options dictionary with the
+    `_default_options` parameter - this value will be merged with the options passed by the user using the
+    [`merge_dicts_with_priority`](../utils/#downmixer.utils.merge_dicts_with_priority(dict2)) function.
+
+    Attributes:
+        connection: The active connection to the provider's service.
+        client: The underlying API client from the connection.
+    """
+
     _name: str = ""
     _pretty_name: str = ""
     _default_options: dict = {}
@@ -35,10 +50,12 @@ class BaseProvider:
 
     @property
     def name(self) -> str:
+        """The internal identifier for this provider."""
         return self._name
 
     @property
     def pretty_name(self) -> str:
+        """The human-readable name for this provider."""
         return self._pretty_name
 
     def __init__(
@@ -69,14 +86,27 @@ class BaseProvider:
 
     @classmethod
     def get_connections(cls) -> list[type[Connection]]:
+        """Return the list of connection types supported by this provider.
+
+        Returns:
+            A list of Connection subclasses that can be used with this provider.
+        """
         raise NotImplementedError
 
     def __getattr__(self, name: str):
-        """Add attributes from the Connection object for ease of access."""
+        """Proxy attribute access to the underlying connection object."""
         return getattr(self.connection, name)
 
 
 def list_providers() -> list[type[BaseProvider]]:
+    """Discover and return all available provider classes.
+
+    Scans the providers package for subpackages containing a `get_provider` function
+    and collects all provider classes.
+
+    Returns:
+        A list of BaseProvider subclasses found in the providers package.
+    """
     providers_path = str(Path(__file__).parent.absolute())
     current_package_name = sys.modules[__name__].__name__
 
@@ -98,6 +128,11 @@ def list_providers() -> list[type[BaseProvider]]:
 
 # noinspection PyProtocol
 def list_protocols() -> list[type[Protocol]]:
+    """Return all protocol classes defined in the protocols module.
+
+    Returns:
+        A list of Protocol subclasses (e.g., SupportsMetadata, SupportsAudioDownload).
+    """
     current_package_name = sys.modules[__name__].__name__
 
     imported = importlib.import_module(f"{current_package_name}.protocols")
@@ -118,6 +153,16 @@ def list_protocols() -> list[type[Protocol]]:
 
 @dataclass
 class ProviderInformation:
+    """Information about a provider including its supported protocols and connections. This class facilitates
+    parsing of providers and their supported protocols.
+
+    Attributes:
+        class_name: The name of the provider class.
+        class_ref: A reference to the provider class itself.
+        protocols: List of protocol classes the provider implements.
+        connections: List of connection classes the provider supports.
+    """
+
     class_name: str
     class_ref: type
     protocols: list[type[Protocol]] = field(default_factory=list)
@@ -143,6 +188,12 @@ class ProviderInformation:
 
 
 def get_all_providers_info() -> list[ProviderInformation]:
+    """Get detailed information about all available providers.
+
+    Returns:
+        A list of ProviderInformation objects, each containing the provider's
+        class name, class reference, implemented protocols, and supported connections.
+    """
     protocol_list = list_protocols()
     provider_list = list_providers()
 

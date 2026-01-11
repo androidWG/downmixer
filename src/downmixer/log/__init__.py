@@ -35,6 +35,8 @@ class MillisecondFormatter(logging.Formatter):
 
 
 class ColoredFormatter(logging.Formatter):
+    """Formatter to add colors based on `levelname`, following the `COLORS` constant."""
+
     def format(self, record):
         new_record = copy.copy(record)
         levelname = new_record.levelname

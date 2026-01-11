@@ -1,12 +1,18 @@
+"""Qobuz bundle extractor for API credentials.
+
+This module extracts the app ID and secrets from Qobuz's web application
+bundle.js file. These credentials are required for API authentication.
+
+Based on code by vikito98 from qobuz-dl (https://github.com/vitiko98/qobuz-dl)
+and DashLt's spoofbuz.
+"""
+
 import base64
 import logging
 import re
 from collections import OrderedDict
 
 from requests import Session
-
-# by vikito98 from qobuz-dl (https://github.com/vitiko98/qobuz-dl)
-# Modified code based on DashLt's spoofbuz
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +35,23 @@ _BUNDLE_URL_REGEX = re.compile(
 
 
 class Bundle:
+    """Extracts API credentials from Qobuz's web application bundle.
+
+    Fetches and parses the bundle.js file from Qobuz's web player to extract
+    the app ID and secrets needed for API authentication.
+
+    Attributes:
+        _session: HTTP session for making requests.
+        _bundle: The raw bundle.js content.
+    """
+
     def __init__(self):
+        """Initialize the bundle by fetching and parsing bundle.js.
+
+        Raises:
+            NotImplementedError: If the bundle URL cannot be found.
+            requests.HTTPError: If fetching the bundle fails.
+        """
         self._session = Session()
 
         logger.debug("Getting logging page")
@@ -49,13 +71,29 @@ class Bundle:
         self._bundle = response.text
 
     def get_app_id(self) -> str:
+        """Extract the application ID from the bundle.
+
+        Returns:
+            The Qobuz app ID as a string.
+
+        Raises:
+            NotImplementedError: If the app ID cannot be found.
+        """
         match = _APP_ID_REGEX.search(self._bundle)
         if not match:
             raise NotImplementedError("Failed to match APP ID")
 
         return str(match.group("app_id"))
 
-    def get_secrets(self):
+    def get_secrets(self) -> OrderedDict[str, str]:
+        """Extract the app secrets from the bundle.
+
+        Parses the bundle to find timezone-based seeds and combines them
+        with info/extras data to produce the final secrets.
+
+        Returns:
+            An OrderedDict mapping timezone names to decoded secrets.
+        """
         logger.debug("Getting secrets")
         seed_matches = _SEED_TIMEZONE_REGEX.finditer(self._bundle)
         secrets = OrderedDict()

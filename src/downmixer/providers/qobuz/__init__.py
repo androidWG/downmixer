@@ -1,3 +1,10 @@
+"""Qobuz provider implementation.
+
+This module provides the QobuzProvider and QobuzConnection classes for
+interacting with the Qobuz API. It supports fetching metadata, searching,
+and downloading high-quality audio files.
+"""
+
 import hashlib
 import time
 from pathlib import Path
@@ -32,9 +39,27 @@ QL_DOWNGRADE = "FormatRestrictedByFormatAvailability"
 
 
 class QobuzConnection(AuthenticatedConnection):
+    """Connection class for Qobuz API.
+
+    Manages authentication with Qobuz and provides URL validation.
+    Requires a paid Qobuz subscription for audio downloads.
+
+    Attributes:
+        _client: The QobuzClient instance for API requests.
+    """
+
     _client: QobuzClient = None
 
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
+        """Check if a URL or ID is valid for Qobuz.
+
+        Args:
+            url: The URL or ID to validate.
+            type_filter: Optional list of resource types to filter against.
+
+        Returns:
+            True if the URL/ID is valid for the given types.
+        """
         resource_type = self.get_resource_type(url)
         if type_filter is None and resource_type:
             return True
@@ -50,6 +75,15 @@ class QobuzConnection(AuthenticatedConnection):
         return False
 
     def get_resource_type(self, value: str) -> ResourceType | None:
+        """Determine the resource type of a Qobuz ID.
+
+        Args:
+            value: The Qobuz ID to analyze.
+
+        Returns:
+            The ResourceType if recognized, UNKNOWN if multiple types match,
+            or None if not found.
+        """
         value = str(value)
         if not value.isdigit():
             try:
@@ -116,6 +150,13 @@ class QobuzConnection(AuthenticatedConnection):
         return None
 
     def initialize(self) -> bool:
+        """Initialize the Qobuz client with API credentials.
+
+        Fetches the app bundle and creates a QobuzClient instance.
+
+        Returns:
+            True if initialization was successful.
+        """
         qobuz_bundle = bundle.Bundle()
         self._client = QobuzClient(qobuz_bundle, self.logger)
 
@@ -123,6 +164,13 @@ class QobuzConnection(AuthenticatedConnection):
         return True
 
     def authenticate(self, **kwargs) -> bool:
+        """Authenticate with Qobuz using email and password.
+
+        Credentials should be provided in the connection options.
+
+        Returns:
+            True if authentication was successful.
+        """
         password = self.options["password"].encode("utf-8")
 
         success = self._client.login(self.options["email"], password)
@@ -130,7 +178,16 @@ class QobuzConnection(AuthenticatedConnection):
         return success
 
 
-def _download(filename: Path, url):
+def _download(filename: Path, url: str) -> None:
+    """Download a file from a URL to the specified path.
+
+    Args:
+        filename: The path to save the downloaded file.
+        url: The URL to download from.
+
+    Raises:
+        ConnectionError: If the download was interrupted.
+    """
     r = requests.get(url, allow_redirects=True, stream=True)
     total = int(r.headers.get("content-length", 0))
     download_size = 0
@@ -145,6 +202,16 @@ def _download(filename: Path, url):
 
 
 class QobuzProvider(BaseProvider):
+    """Qobuz music provider.
+
+    Provides access to Qobuz's high-quality music catalog. Implements
+    SupportsMetadata and SupportsAudioDownload protocols for fetching
+    metadata and downloading lossless audio files.
+
+    Attributes:
+        client: The QobuzClient instance for API requests.
+    """
+
     _name = "qobuz"
     _pretty_name = "Qobuz"
 
@@ -157,6 +224,14 @@ class QobuzProvider(BaseProvider):
 
     @staticmethod
     def _get_title(data: dict) -> str:
+        """Extract the full album title including version suffix.
+
+        Args:
+            data: Album data dictionary from the API.
+
+        Returns:
+            The album title with version appended if present.
+        """
         album_title = data["title"]
         version = data.get("version")
         if version:
@@ -167,7 +242,20 @@ class QobuzProvider(BaseProvider):
             )
         return album_title
 
-    def _get_track_url(self, id: str, format_id: int, secret=None):
+    def _get_track_url(self, id: str, format_id: int, secret=None) -> dict:
+        """Get the download URL for a track.
+
+        Args:
+            id: The Qobuz track ID.
+            format_id: Quality format ID (5=MP3, 6=CD, 7=24bit/96kHz, 27=24bit/192kHz).
+            secret: Optional app secret override.
+
+        Returns:
+            API response containing the download URL and quality info.
+
+        Raises:
+            ValueError: If an invalid quality ID is provided.
+        """
         unix = time.time()
         track_id = id
         fmt_id = format_id
@@ -187,7 +275,15 @@ class QobuzProvider(BaseProvider):
 
         return self.client.request("track/getFileUrl", **params)
 
-    def _is_quality_met(self, song_info) -> bool:
+    def _is_quality_met(self, song_info: dict) -> bool:
+        """Check if the requested quality is available for a track.
+
+        Args:
+            song_info: Track info from the API including restrictions.
+
+        Returns:
+            True if the quality is available, False if restricted.
+        """
         if int(self.options["quality"]) != 5:
             restrictions = song_info.get("restrictions")
             if isinstance(restrictions, list):
@@ -200,14 +296,41 @@ class QobuzProvider(BaseProvider):
         return True
 
     def fetch_album(self, id: str) -> Album:
+        """Fetch album metadata from Qobuz.
+
+        Args:
+            id: The Qobuz album ID.
+
+        Returns:
+            An Album object with the album's metadata.
+        """
         result = self.client.request("album/get", album_id=id)
         return QobuzAlbum.from_provider(result)
 
     def fetch_artist(self, id: str) -> Artist:
+        """Fetch artist metadata from Qobuz.
+
+        Args:
+            id: The Qobuz artist ID.
+
+        Returns:
+            An Artist object with the artist's metadata.
+        """
         result = self.client.request("artist/get", artist_id=id)
         return QobuzArtist.from_provider(result)
 
     def fetch_list_songs(self, id: str) -> list[Song]:
+        """Fetch all songs from a playlist or album.
+
+        Args:
+            id: The Qobuz playlist or album ID.
+
+        Returns:
+            A list of Song objects from the playlist or album.
+
+        Raises:
+            ValueError: If the ID is not a valid playlist or album.
+        """
         resource_type = self.connection.get_resource_type(id)
         if resource_type == ResourceType.PLAYLIST:
             result = self.client.request(
@@ -223,19 +346,53 @@ class QobuzProvider(BaseProvider):
         raise ValueError(f"ID {id} is not a valid playlist or album ID.")
 
     def fetch_playlist(self, id: str) -> Playlist:
+        """Fetch playlist metadata from Qobuz.
+
+        Args:
+            id: The Qobuz playlist ID.
+
+        Returns:
+            A Playlist object with the playlist's metadata.
+        """
         result = self.client.request("playlist/get", playlist_id=id)
         return QobuzPlaylist.from_provider(result)
 
     def fetch_song(self, id: str) -> Song:
+        """Fetch song/track metadata from Qobuz.
+
+        Args:
+            id: The Qobuz track ID.
+
+        Returns:
+            A Song object with the track's metadata.
+        """
         result = self.client.request("track/get", track_id=id)
         return QobuzSong.from_provider(result)
 
     def fetch_user(self, id: str) -> User:
+        """Fetch user profile from Qobuz.
+
+        Raises:
+            UnsupportedException: Qobuz does not support user fetching.
+        """
         raise UnsupportedException("Qobuz does not support user fetch requests.")
 
     def search(
-        self, query: str, accepted_types: list[ResourceType] = None, limit=20
+        self, query: str, accepted_types: list[ResourceType] = None, limit: int = 20
     ) -> List[SearchResult]:
+        """Search for music on Qobuz.
+
+        Args:
+            query: The search query string.
+            accepted_types: Resource types to search for. Defaults to songs only.
+            limit: Maximum number of results per type.
+
+        Returns:
+            A list of SearchResult objects matching the query.
+
+        Raises:
+            ValueError: If searching for users (not supported).
+        """
         if accepted_types is None:
             accepted_types = [ResourceType.SONG]
         elif accepted_types == [ResourceType.USER]:
@@ -276,6 +433,18 @@ class QobuzProvider(BaseProvider):
     def fetch_audio(
         self, song: SearchResult[Song] | str, path: Path
     ) -> Optional[LocalFile]:
+        """Download audio for a song from Qobuz.
+
+        Downloads the track in the configured quality format (MP3 or FLAC).
+
+        Args:
+            song: A SearchResult containing a Song with the track ID.
+            path: The folder to save the downloaded file.
+
+        Returns:
+            A LocalFile object with the downloaded file information,
+            or None if the track is a demo or doesn't meet quality requirements.
+        """
         song_id = song.id
         parse = self._get_track_url(song_id, self.options["quality"])
 
@@ -317,12 +486,22 @@ class QobuzProvider(BaseProvider):
         )
 
     def is_downloadable(self, song: Song) -> bool:
+        """Check if a song can be downloaded.
+
+        Args:
+            song: The song to check.
+
+        Returns:
+            True if the song can be downloaded (not implemented).
+        """
         pass
 
     @classmethod
     def get_connections(cls) -> list[type[Connection]]:
+        """Return the connection types supported by QobuzProvider."""
         return [QobuzConnection]
 
 
 def get_provider() -> type[QobuzProvider]:
+    """Return the QobuzProvider class for provider discovery."""
     return QobuzProvider

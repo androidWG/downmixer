@@ -28,6 +28,8 @@ async def _convert_download(local_file: LocalFile) -> LocalFile:
 
 
 class BasicProcessor:
+    """Class demonstrating how to orchestrate downloads with Downmixer's functions. Only provides basic capabilities."""
+
     def __init__(
         self,
         info_provider: Union[BaseProvider, SupportsMetadata, SupportsLibrary],
