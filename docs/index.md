@@ -8,7 +8,7 @@ hide:
 
 ## Getting started
 
-For a complete introduction to using Downmixer, see the [Usage guide](usage/index.md).
+For a complete introduction to using Downmixer, see the [Usage guide](usage.md).
 
 Downmixer is divided into a few modules that cover the basic process of gathering song/playlist information, downloading
 individual songs, converting them and tagging them appropriately. These modules are:

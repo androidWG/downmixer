@@ -56,12 +56,12 @@ asyncio.run(download_song("spotify:track:abc123", Path("./downloads")))
 
 [Providers](../providers/) communicate with music services and implement capability protocols:
 
-| Protocol | Description |
-|----------|-------------|
-| [`SupportsMetadata`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsMetadata) | Search and fetch song/album/artist/playlist metadata |
-| [`SupportsAudioDownload`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsAudioDownload) | Download audio files |
-| [`SupportsLibrary`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsLibrary) | Access user's saved library |
-| [`SupportsLyrics`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsLyrics) | Fetch song lyrics |
+| Protocol                                                                                                         | Description                                          |
+|------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| [`SupportsMetadata`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsMetadata)           | Search and fetch song/album/artist/playlist metadata |
+| [`SupportsAudioDownload`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsAudioDownload) | Download audio files                                 |
+| [`SupportsLibrary`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsLibrary)             | Access user's saved library                          |
+| [`SupportsLyrics`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsLyrics)               | Fetch song lyrics                                    |
 
 You can mix providers - for example, use Spotify for metadata (high quality) and YouTube Music for downloads (free).
 
@@ -111,7 +111,9 @@ For example, a pipeline of a library transferring app (like Soundiiz, TuneMyMusi
 [`Connection`](../../reference/providers/connections) objects also allow flexibility in the methods you can provide
 for authentication (or non-authentication). On a platform like YouTube Music, you can have a `YTMusicBasicConnection`
 that does not require an account, but is limited; _and_ a `YTMusicAuthenticatedConnection` that can make full use of
-a YouTube Premium account. You can also swap a Provider's Connection object on the fly by using 
+a YouTube Premium account. 
+
+You can also swap a Provider's Connection object on the fly by using 
 [`Base.Provider.change_connection()`](../reference/providers#downmixer.providers.BaseProvider.change_connection), 
 and nothing stops you from making _infinite_ provider instances with _dozens_ of different Connections!
 

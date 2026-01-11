@@ -47,6 +47,8 @@ plugins:
   - search
   - autorefs
   - awesome-pages
+  - literate-nav:
+      nav_file: summary.md
   - gen-files:
       scripts:
         - gen_pages.py
@@ -106,6 +108,7 @@ theme:
     - navigation.tabs.sticky
     - navigation.expand
     - navigation.footer
+    - navigation.path
     - navigation.indexes
     - navigation.instant.preview
 

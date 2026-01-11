@@ -25,6 +25,16 @@ There are two base connection types:
 - [`Connection`](../reference/providers/connections/#downmixer.providers.connections.Connection): Base class for services that don't require user authentication
 - [`AuthenticatedConnection`](../reference/providers/connections/#downmixer.providers.connections.AuthenticatedConnection): Extended class for services requiring user login
 
+Connections are passed to providers when they're instantiated:
+
+```py 
+provider = YourProvider(connection=YourConnection)
+```
+
+But they can also be changed at any point in their lifetime using 
+[`Base.Provider.change_connection()`](../reference/providers#downmixer.providers.BaseProvider.change_connection). 
+Beware of implementation details with clients, they might not like having their tokens and whatnot suddenly changing.
+
 ### Protocols
 
 Protocols define the capabilities a provider can offer. A provider can implement multiple protocols:
