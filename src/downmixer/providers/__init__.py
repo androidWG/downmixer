@@ -7,6 +7,7 @@ import inspect
 import logging
 import pkgutil
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional, Protocol
 
@@ -103,22 +104,45 @@ def list_protocols() -> list[type[Protocol]]:
     return found
 
 
-def get_protocols_and_providers(
-    *proto: type[Protocol],
-) -> dict[type[Protocol], list[type[BaseProvider]]]:
-    if proto:
-        protocol_list = proto
-    else:
-        protocol_list = list_protocols()
+@dataclass
+class ProviderInformation:
+    class_name: str
+    class_ref: type
+    protocols: list[type[Protocol]] = field(default_factory=list)
+    connections: list[type[Connection]] = field(default_factory=list)
+
+    def __contains__(self, item):
+        if isinstance(item, type):
+            return item in self.protocols
+        elif isinstance(item, Connection):
+            return type(item) in self.connections
+        elif isinstance(item, str):
+            return type(item) in self.protocols
+        else:
+            return False
+
+    def __hash__(self):
+        return hash(self.class_name) + hash(self.class_ref)
+
+    def __eq__(self, other):
+        if self.class_name != other.class_name or self.class_ref != other.class_ref:
+            return False
+        return True
+
+
+def get_all_providers_info() -> list[ProviderInformation]:
+    protocol_list = list_protocols()
     provider_list = list_providers()
 
-    found = {}
-    for proto in protocol_list:
-        for provider in provider_list:
-            if isinstance(provider, proto):
-                if proto not in found:
-                    found[proto] = [provider]
-                else:
-                    found[proto].append(provider)
+    found: list[ProviderInformation] = []
+    for provider in provider_list:
+        found.append(
+            ProviderInformation(
+                class_name=provider.__class__.__name__,
+                class_ref=provider,
+                protocols=[x for x in protocol_list if issubclass(provider, x)],
+                connections=provider.get_connections(),
+            )
+        )
 
     return found
