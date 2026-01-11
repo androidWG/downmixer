@@ -16,7 +16,7 @@
     <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
     <option name="RUN_TOOL" value="true" />
     <option name="SCRIPT_NAME" value="mkdocs" />
-    <option name="PARAMETERS" value="serve -w src/ -w gen_pages.py" />
+    <option name="PARAMETERS" value="serve  --livereload --dirtyreload -w src/ -w docs/ -w mkdocs.yml -w gen_pages.py" />
     <option name="SHOW_COMMAND_LINE" value="false" />
     <option name="EMULATE_TERMINAL" value="false" />
     <option name="MODULE_MODE" value="true" />
