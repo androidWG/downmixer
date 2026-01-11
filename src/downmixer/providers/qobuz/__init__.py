@@ -8,7 +8,7 @@ from requests import HTTPError
 
 from downmixer.file_tools import AudioCodecs
 from downmixer.providers import BaseProvider
-from downmixer.providers.connections import AuthenticatedConnection
+from downmixer.providers.connections import AuthenticatedConnection, Connection
 from downmixer.providers.protocols import (
     IncompleteSupportWarning,
     UnsupportedException,
@@ -321,6 +321,10 @@ class QobuzProvider(BaseProvider):
 
     def is_downloadable(self, song: Song) -> bool:
         pass
+
+    @classmethod
+    def get_connections(cls) -> list[type[Connection]]:
+        return [QobuzConnection]
 
 
 def get_provider() -> type[QobuzProvider]:

@@ -67,6 +67,14 @@ class BaseProvider:
         if not self.connection.ready:
             NotInitializedError()
 
+    @classmethod
+    def get_connections(cls) -> list[type[Connection]]:
+        raise NotImplementedError
+
+    def __getattr__(self, name: str):
+        """Add attributes from the Connection object for ease of access."""
+        return getattr(self.connection, name)
+
 
 def list_providers() -> list[type[BaseProvider]]:
     providers_path = str(Path(__file__).parent.absolute())

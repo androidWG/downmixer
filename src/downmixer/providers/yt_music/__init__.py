@@ -222,6 +222,10 @@ class YTMusicProvider(BaseProvider):
     def is_downloadable(self, song: Song) -> bool:
         pass
 
+    @classmethod
+    def get_connections(cls) -> list[type[Connection]]:
+        return [YTMusicBasicConnection]
+
 
 def get_provider() -> type[YTMusicProvider]:
     return YTMusicProvider

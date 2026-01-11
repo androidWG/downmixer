@@ -10,7 +10,7 @@ from spotipy import SpotifyException, SpotifyOauthError, SpotifyStateError
 from downmixer.providers import (
     BaseProvider,
 )
-from downmixer.providers.connections import AuthenticatedConnection
+from downmixer.providers.connections import AuthenticatedConnection, Connection
 from downmixer.providers.spotify.library import *
 from downmixer.types import LoggerLike
 from downmixer.types.library import *
@@ -240,6 +240,10 @@ class SpotifyProvider(BaseProvider):
     def fetch_user_songs(self) -> list[Song]:
         results = _get_all(self.client.current_user_saved_tracks, limit=50)
         return SpotifySong.from_provider_list(results)
+
+    @classmethod
+    def get_connections(cls) -> list[type[Connection]]:
+        return [SpotifyConnection]
 
 
 def get_provider() -> type[SpotifyProvider]:
