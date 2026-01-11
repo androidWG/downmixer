@@ -7,7 +7,8 @@ import pytest
 
 from downmixer.providers import (
     BaseProvider,
-    get_protocols_and_providers,
+    ProviderInformation,
+    get_all_providers_info,
     list_protocols,
     list_providers,
 )
@@ -215,45 +216,50 @@ class TestListProtocols:
         assert len(result) == 4
 
 
-class TestGetProtocolsAndProviders:
-    """Tests for the get_protocols_and_providers() function."""
+class TestGetAllProvidersInfo:
+    """Tests for the get_all_providers_info() function."""
 
-    def test_returns_dict(self):
-        """Test that get_protocols_and_providers returns a dict."""
-        result = get_protocols_and_providers()
-        assert isinstance(result, dict)
+    def test_returns_list(self):
+        """Test that get_all_providers_info returns a list."""
+        result = get_all_providers_info()
+        assert isinstance(result, list)
 
-    def test_dict_keys_are_protocols(self):
-        """Test that dict keys are Protocol classes."""
-        result = get_protocols_and_providers()
-        for key in result.keys():
-            assert isinstance(key, type)
-            assert issubclass(key, Protocol)
+    def test_list_contains_provider_information(self):
+        """Test that list contains ProviderInformation instances."""
+        result = get_all_providers_info()
+        for item in result:
+            assert isinstance(item, ProviderInformation)
 
-    def test_dict_values_are_lists(self):
-        """Test that dict values are lists of providers."""
-        result = get_protocols_and_providers()
-        for value in result.values():
-            assert isinstance(value, list)
+    def test_provider_info_has_class_name(self):
+        """Test that ProviderInformation has class_name attribute."""
+        result = get_all_providers_info()
+        for info in result:
+            assert isinstance(info.class_name, str)
+            assert len(info.class_name) > 0
 
-    def test_with_specific_protocol(self):
-        """Test get_protocols_and_providers with a specific protocol."""
-        result = get_protocols_and_providers(SupportsMetadata)
-        # Should only have SupportsMetadata as a key (if any providers support it)
-        if result:
-            assert SupportsMetadata in result or len(result) == 0
+    def test_provider_info_has_class_ref(self):
+        """Test that ProviderInformation has class_ref attribute."""
+        result = get_all_providers_info()
+        for info in result:
+            assert isinstance(info.class_ref, type)
 
-    def test_with_multiple_protocols(self):
-        """Test get_protocols_and_providers with multiple protocols."""
-        result = get_protocols_and_providers(SupportsMetadata, SupportsLibrary)
-        # Keys should only include the requested protocols
-        for key in result.keys():
-            assert key in [SupportsMetadata, SupportsLibrary]
+    def test_provider_info_has_protocols_list(self):
+        """Test that ProviderInformation has protocols list."""
+        result = get_all_providers_info()
+        for info in result:
+            assert isinstance(info.protocols, list)
+            for proto in info.protocols:
+                assert isinstance(proto, type)
+                assert issubclass(proto, Protocol)
 
-    def test_no_args_uses_all_protocols(self):
-        """Test that no arguments uses all available protocols."""
-        result_all = get_protocols_and_providers()
-        result_explicit = get_protocols_and_providers(*list_protocols())
+    def test_provider_info_has_connections_list(self):
+        """Test that ProviderInformation has connections list."""
+        result = get_all_providers_info()
+        for info in result:
+            assert isinstance(info.connections, list)
 
-        # Both should have the same keys
-        assert set(result_all.keys()) == set(result_explicit.keys())
+    def test_discovers_multiple_providers(self):
+        """Test that multiple providers are discovered."""
+        result = get_all_providers_info()
+        # At least Spotify, YTMusic, and Qobuz should be present
+        assert len(result) >= 3
