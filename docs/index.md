@@ -1,26 +1,28 @@
-# Getting started
+# Home
 
-## Commands
 
-Downmixer is a library first. The `download` command specified below is purely for testing and convenience.
-
-* `downmixer download [spotify-id]` - Download a Spotify song to the current directory.
-
-## Overview
+## Getting started
 
 Downmixer is divided into a few modules that cover the basic process of gathering song/playlist information, downloading
 individual songs, converting them and tagging them appropriately. These modules are:
 
-- `file_tools` - converting and tagging
-- `matching` - matching results from an audio provider to song info from an info provider
-- `providers` - info, audio and lyrics providers (explained in the [providers page](providers/index.md))
-- `processing` - sample/convenience class to download one or more files - used by the [command line tool](cli.md)
+- `file_tools` - Converting and tagging audio files
+- `matching` - Fuzzy matching between songs from different providers
+- `providers` - Provider system with protocol-based architecture (see [providers page](providers/index.md))
+- `processing` - Contains `BasicProcessor`, an example implementation for downloading and processing songs/playlists
+- `types` - Data type definitions (Song, Album, Artist, Playlist, LocalFile, SearchResult)
+- `log` - Logging infrastructure with colored formatters
+- `utils` - Utility functions used across the library
 
-Except for `processing`, these packages have no connection with each other except for the use of common data classes -
-they are made to be implemented by your application in whichever way is fits it best. The `processing` module gives an
-example of a spotDL-like downloader.
+Except for `processing`, these packages are designed to be independent and composable - implement them in your application
+however best fits your needs. The `processing` module provides `BasicProcessor`, an example implementation showing how to
+orchestrate the library's components to build a complete download workflow.
 
 ### File Tools
 
 This package uses [FFmpeg](https://ffmpeg.org/) and [Mutagen](https://github.com/quodlibet/mutagen) to convert and tag
 downloaded files respectively.
+
+## Commands
+
+Downmixer is a library and cannot be used as a program with a CLI. Please write your own Python scripts to use it.
