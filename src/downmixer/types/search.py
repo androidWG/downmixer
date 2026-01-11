@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Generic, Optional, TypeVar
 
-from downmixer.types.library import *
+from downmixer.types.library import BaseLibraryItem, ResourceType
 
 T = TypeVar("T", bound=BaseLibraryItem)
 

@@ -8,8 +8,14 @@ from ytmusicapi.exceptions import YTMusicServerError, YTMusicUserError
 
 from downmixer.file_tools import AudioCodecs
 from downmixer.providers import BaseProvider, Connection
-from downmixer.providers.yt_music.library import *
-from downmixer.types.library import *
+from downmixer.providers.yt_music.library import (
+    YTMusicAlbum,
+    YTMusicArtist,
+    YTMusicPlaylist,
+    YTMusicSong,
+    YTMusicUser,
+)
+from downmixer.types.library import Album, Artist, Playlist, ResourceType, Song, User
 from downmixer.types.processing import LocalFile
 from downmixer.types.search import SearchResult
 from downmixer.utils.logging import ConsoleLogger

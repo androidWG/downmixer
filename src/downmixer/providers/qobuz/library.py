@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from downmixer.types.library import *
+from downmixer.types.library import Album, Artist, Playlist, Song, User
 
 __all__ = [
     "QobuzArtist",

@@ -11,9 +11,15 @@ from downmixer.providers import (
     BaseProvider,
 )
 from downmixer.providers.connections import AuthenticatedConnection, Connection
-from downmixer.providers.spotify.library import *
+from downmixer.providers.spotify.library import (
+    SpotifyAlbum,
+    SpotifyArtist,
+    SpotifyPlaylist,
+    SpotifySong,
+    SpotifyUser,
+)
 from downmixer.types import LoggerLike
-from downmixer.types.library import *
+from downmixer.types.library import Album, Artist, Playlist, ResourceType, Song, User
 from downmixer.types.search import SearchResult
 from downmixer.utils.logging import ConsoleLogger
 

@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from abc import abstractmethod, ABCMeta
+from abc import abstractmethod
 from pathlib import Path
 from typing import List, Optional, Protocol, runtime_checkable
 
-from downmixer.types.library import *
+from downmixer.types.library import Album, Artist, Playlist, ResourceType, Song, User
 from downmixer.types.processing import LocalFile
 from downmixer.types.search import SearchResult
 
