@@ -12,6 +12,7 @@ plugins:
           paths: [ src ]
           options:
             # General
+            backlinks: true
             extensions:
               - dataclasses
               - griffe_inherited_docstrings
