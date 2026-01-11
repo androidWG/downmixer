@@ -1,3 +1,14 @@
+"""Core type definitions and protocols used throughout Downmixer.
+
+This module provides common types including the `LoggerLike` protocol for logging interfaces.
+Submodules contain specific type definitions:
+
+- `library`: Core music metadata types (Song, Album, Artist, Playlist, User)
+- `processing`: Types for download/conversion workflow state (LocalFile)
+- `search`: Generic search result wrapper (SearchResult)
+- `exceptions`: Custom exceptions and warnings
+"""
+
 from __future__ import annotations
 
 from typing import Protocol

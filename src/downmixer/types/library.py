@@ -21,9 +21,14 @@ __all__ = [
 
 
 class AlbumType(Enum):
+    """Classification of album release types."""
+
     ALBUM = auto()
+    """A full-length album release."""
     SINGLE = auto()
+    """A single track or EP release."""
     COMPILATION = auto()
+    """A compilation or "greatest hits" collection."""
 
 
 class ResourceType(Enum):
@@ -39,10 +44,18 @@ class ResourceType(Enum):
 
 
 class BaseLibraryItem:
+    """Base class for all library item types.
+
+    Provides common functionality for converting provider-specific data into
+    standardized Downmixer types. Subclasses should set `_resource_type` and
+    override `from_provider()` in their provider-specific adapter classes.
+    """
+
     _resource_type: ResourceType
 
     @classmethod
     def get_resource_type(cls) -> ResourceType:
+        """Returns the resource type for this class."""
         return cls._resource_type
 
     @classmethod
@@ -375,6 +388,8 @@ class Song(BaseLibraryItem):
 
 @dataclass
 class Playlist(BaseLibraryItem):
+    """Holds info about a playlist."""
+
     _resource_type = ResourceType.PLAYLIST
 
     name: str
