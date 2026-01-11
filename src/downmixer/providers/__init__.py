@@ -106,7 +106,11 @@ def list_protocols() -> list[type[Protocol]]:
         if not inspect.isclass(obj):
             continue
 
-        if issubclass(obj, Protocol) and obj is not Protocol:
+        if (
+            issubclass(obj, Protocol)
+            and obj is not Protocol
+            and obj.__module__.startswith("downmixer")
+        ):
             found.append(obj)
 
     return found
