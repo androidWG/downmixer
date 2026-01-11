@@ -9,14 +9,6 @@ from downmixer.types.processing import LocalFile
 from downmixer.types.search import SearchResult
 
 
-class UnsupportedException(BaseException):
-    pass
-
-
-class IncompleteSupportWarning(Warning):
-    pass
-
-
 @runtime_checkable
 class SupportsMetadata(Protocol):
     def search(

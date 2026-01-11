@@ -9,10 +9,6 @@ from requests import HTTPError
 from downmixer.file_tools import AudioCodecs
 from downmixer.providers import BaseProvider
 from downmixer.providers.connections import AuthenticatedConnection, Connection
-from downmixer.providers.protocols import (
-    IncompleteSupportWarning,
-    UnsupportedException,
-)
 from downmixer.providers.qobuz import bundle
 from downmixer.providers.qobuz.client import QobuzClient
 from downmixer.providers.qobuz.library import (
@@ -21,6 +17,7 @@ from downmixer.providers.qobuz.library import (
     QobuzPlaylist,
     QobuzSong,
 )
+from downmixer.types.exceptions import IncompleteSupportWarning, UnsupportedException
 from downmixer.types.library import Album, Artist, Playlist, ResourceType, Song, User
 from downmixer.types.processing import LocalFile
 from downmixer.types.search import SearchResult

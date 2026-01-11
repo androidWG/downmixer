@@ -5,13 +5,12 @@ from typing import Protocol
 import pytest
 
 from downmixer.providers.protocols import (
-    IncompleteSupportWarning,
     SupportsAudioDownload,
     SupportsLibrary,
     SupportsLyrics,
     SupportsMetadata,
-    UnsupportedException,
 )
+from downmixer.types.exceptions import IncompleteSupportWarning, UnsupportedException
 
 
 class TestExceptions:
