@@ -1,44 +1,115 @@
 <p style="text-align: center">
-    <img alt="Downmixer logo" src="https://raw.githubusercontent.com/neufter/downmixer/main/docs/assets/logo_white.svg" style="width: 80vw; max-width: 650px"/>
+<img alt="downmixer logo" src="https://raw.githubusercontent.com/neufter/downmixer/main/docs/assets/logo_white.svg" style="width: 80vw; max-width: 650px"/>
 </p>
 
-Download songs from streaming services easily. Can be an alternative or replacement
-to [spotDL](https://github.com/spotDL/spotify-downloader), however, it is **only a Python library, *not* a CLI tool**. A
-very simple `download` command is available for convenience and testing only.
+downmixer is a library to support connecting between streaming services. It can
+match _any_ song, from _any_ streaming
+service (or any arbitrary library of files), with the _same song_ or as close as
+possible when it straight up isn't
+available.
 
-It is structured to be platform independent - by default, it syncs Spotify libraries downloaded from either or YouTube Music, with lyrics from AZLyrics. However, it can be extended to sync from any streaming service using
-any audio file source, and any lyrics provider.
+It's flexible, and provides a comprehensive API that can be extended for almost
+any use case. Making your own **provider
+** (the bridge between services and downmixer) is as easy as...
 
-## This project is currently in alpha version.
+[//]: # (@formatter:off)
+```python
+import ... from ...
 
-Basic functionality works, with Spotify libraries and YT Music audio sources.
+
+# Every provider needs a separate connection object
+class MyProviderConnection(Connection):
+    def initialize(self) -> bool:
+        # Implement your APIs here
+        pass
+
+    # [...]
+
+
+class MyProvider(BaseProvider):
+    def fetch_song(self, id: str) -> Song:
+        # Implement your APIs here
+        pass
+
+    def fetch_album(self, id: str) -> Album:
+        # Implement your APIs here
+        pass
+
+    # [...]
+
+    def fetch_audio(self, song: SearchResult | str, path: Path) -> LocalFile:
+        # Implement your APIs here
+        pass
+```
+[//]: # (@formatter:on)
+
+Providers inherit from a base class, which has only the basic skeleton of a
+downmixer Provider; the actual interface the class will have is determined by
+the Protocols it implements.
+
+You can make your classes inherit all the protocols it uses, but duck typing
+is recommended and used by the built-in Providers.
+
+With your own providers, you can then automate tasks easily with any other
+service:
+
+[//]: # (@formatter.off)
+
+```python
+import
+
+...
+from ...
+
+
+async def download_song(song_id: str, output: Path):
+    # Initialize Spotify connection (requires OAuth)
+    spotify_conn = SpotifyConnection()
+    spotify_conn.initialize()
+    spotify_conn.authenticate()
+    spotify = SpotifyProvider(spotify_conn)
+
+    # Get metadata from Spotify
+    song = spotify.fetch_song(song_id)
+
+    # Initialize your custom provider
+    custom_conn = MyProviderConnection()
+    custom_conn.initialize()
+    custom = MyProvider(custom_conn)
+
+    # First search the song on your provider
+    results = custom.search(song.title, [ResourceType.SONG])
+    # Then download it! 
+    local_file = custom.fetch_audio(results[0], output)
+
+    # Convert and tag
+    converted = await Converter(local_file).convert()
+    tag.tag_download(converted)
+
+    return converted
+
+
+# You can run it like this:
+asyncio.run(download_song("spotify:track:abc123", Path("./downloads")))
+```
+
+[//]: # (@formatter.on)
+
+The [documentation](https://neufter.github.io/downmixer) is comprehensive and
+has a few guides to get you started.
 
 ## Installation
 
 Install the package with:
+
 ```shell
 pip install downmixer
 ```
 
-## Usage
-
-### Command line
-
-```shell
-downmixer download [spotify id]
-```
-
-Downloads the first matched result for a Spotify song ID. Use `downmixer -h` for all options or refer to our [documentation](https://neufter.github.io/downmixer/cli).
-
-### Use as a library
-
-Downmixer is made to be used as a library by other apps, not by end users - its purpose is to abstract searching and downloading songs to make extensible apps. By creating classes inheriting `BaseInfoProvider`, `BaseAudioProvider`, and `BaseLyricsProvider` you can adapt Downmixer to use any kind of source for track info, audio and lyrics.
-
-If you want to use Downmixer in your project, refer to the documentation here: https://neufter.github.io/downmixer/
-
 ## Building
 
-Uses [uv](https://docs.astral.sh/uv/) package manager. To build from source, run:
+Uses [uv](https://docs.astral.sh/uv/) package manager. To build from source,
+run:
 
 ```shell
 git clone https://github.com/neufter/downmixer
