@@ -13,11 +13,6 @@ from typing import Optional, Protocol
 
 from downmixer import utils
 from downmixer.providers.connections import Connection
-from downmixer.providers.protocols import (
-    SupportsAudioDownload,
-    SupportsLibrary,
-    SupportsLyrics,
-)
 from downmixer.types import LoggerLike
 from downmixer.types.exceptions import NotInitializedError
 from downmixer.utils.logging import ConsoleLogger
