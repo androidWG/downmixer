@@ -1,21 +1,9 @@
-[data-md-color-scheme="default"] {
-    --md-glass-color: rgba(76, 174, 79, 0.75);
-    --md-invert: 100%;
-    --md-glow-color: rgb(238, 255, 237);
-}
-
-[data-md-color-scheme="slate"] {
-    --md-glass-color: rgba(76, 174, 79, 0.25);
-    --md-invert: 0%;
-    --md-glow-color: rgba(64, 255, 69, 0.5);
-}
-
 .md-header {
     padding-top: 10px;
 }
 
 .md-header, .md-top {
-    background-color: var(--md-glass-color);
+    background-color: var(--md-glass-primary-color);
     color: var(--md-typeset-color);
     backdrop-filter: blur(20px);
     z-index: 3;
@@ -32,14 +20,8 @@
     background-color: color-mix(in srgb, var(--md-primary-fg-color--dark) 50%, transparent);
 }
 
-.md-search__form, .md-tooltip2__inner {
-    border-radius: 20px;
-!important;
-}
-
-.md-search__output {
-    border-radius: 8px;
-    top: 3rem;
+.md-search__form {
+    border-radius: 20px !important;
 }
 
 .md-logo, .md-search__icon {
