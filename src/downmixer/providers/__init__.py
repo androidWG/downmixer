@@ -1,288 +1,219 @@
-"""Defines base provider classes and give default lyrics, info and audio providers. For more information on Downmixer's providers system, refer to the [Providers](../../providers/index.md) page."""
+"""Defines base provider classes and give default lyrics, info and audio providers. For more information on Downmixer's providers system, refer to the [Providers](../../providers/usage.md) page."""
 
 from __future__ import annotations
 
 import importlib
+import inspect
+import logging
 import pkgutil
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional, Type
+from typing import Optional, Protocol
 
 from downmixer import utils
+from downmixer.providers.connections import Connection
 from downmixer.types import LoggerLike
-from downmixer.types.library import Playlist, ResourceType, Song
-from downmixer.types.processing import Download
-from downmixer.types.search import (
-    AudioSearchResult,
-    InfoSearchResult,
-    InfoSearchResultList,
-    LyricsSearchResult,
-)
+from downmixer.types.exceptions import NotInitializedError
+from downmixer.utils.logging import ConsoleLogger
+
+logger = logging.getLogger("downmixer").getChild(__name__)
 
 
 class BaseProvider:
-    """
-    Base class for all providers. Defines the interface that any provider in Downmixer should use.
+    """Base class for all music providers.
+
+    Providers are the main interface for interacting with music services. Each provider
+    must define a `_name`, `_pretty_name` (publicly accessible via properties), and implement the required protocol
+    methods for their supported capabilities.
+
+    Additionally, a provider can specify default options dictionary with the
+    `_default_options` parameter - this value will be merged with the options passed by the user using the
+    [`merge_dicts_with_priority`](../utils/#downmixer.utils.merge_dicts_with_priority(dict2)) function.
+
+    Attributes:
+        connection: The active connection to the provider's service.
+        client: The underlying API client from the connection.
     """
 
-    _name = ""
-    _default_options = {}
+    _name: str = ""
+    _pretty_name: str = ""
+    _default_options: dict = {}
 
-    def __init__(self, options: Optional[dict] = None, logger: "LoggerLike" = None):
-        """Initializes the provider.
+    connection: Connection = None
+    client: object = None
+
+    @property
+    def name(self) -> str:
+        """The internal identifier for this provider."""
+        return self._name
+
+    @property
+    def pretty_name(self) -> str:
+        """The human-readable name for this provider."""
+        return self._pretty_name
+
+    def __init__(
+        self,
+        connection: Connection,
+        options: Optional[dict] = None,
+        logger: "LoggerLike" = ConsoleLogger(),
+    ):
+        """Initializes the provider object. If applicable, does not authenticate to the service.
 
         Args:
             options: Dictionary of options to pass to the provider. See documentation for each provider for
                 available options.
             logger: Logger-like object to use for logging. If None, uses the default logger.
         """
-
-        class LoggerWrapper:
-            @staticmethod
-            def debug(msg):
-                nonlocal logger
-                logger.debug(msg)
-
-            @staticmethod
-            def info(msg):
-                nonlocal logger
-                logger.info(msg)
-
-            @staticmethod
-            def warning(msg):
-                nonlocal logger
-                logger.warning(msg)
-
-            @staticmethod
-            def error(msg, exc_info=None):
-                nonlocal logger
-                logger.error(msg, exc_info=exc_info)
-
-        self.options = utils.merge_dicts_with_priority(self._default_options, options)
-        self.logger = LoggerWrapper()
-
-    @property
-    def name(self) -> str:
-        return self._name
-
-    @property
-    def sanitized_name(self, separator: str = "-") -> str:
-        return self.name.lower().replace(" ", separator)
-
-
-class BaseAudioProvider(BaseProvider):
-    """
-    Base class for all audio providers. Defines the interface that any audio provider in Downmixer should use.
-    """
-
-    async def search(self, song: Song) -> list[AudioSearchResult] | Song:
-        """Retrieves search results as list of `AudioSearchResult` objects ordered by match, highest to lowest.
-        If no results are found, returns the Song object.
-
-        Args:
-            song (Song): Song object which will be searched.
-
-        Returns:
-            Optional list containing the search results as `AudioSearchResult` objects.
-        """
-        raise NotImplementedError
-
-    async def download(
-        self, result: AudioSearchResult, path: Path
-    ) -> Optional[Download]:
-        """Downloads, using this provider, a search result to the path specified.
-
-        Args:
-            result (AudioSearchResult): The `AudioSearchResult` that matches with this provider class.
-            path (Path): The folder (not filename) in which the file will be downloaded.
-
-        Returns:
-            Download object with the downloaded file information.
-        """
-        raise NotImplementedError
-
-
-class BaseLyricsProvider(BaseProvider):
-    """
-    Base class for all lyrics providers. Defines the interface that any lyrics provider in Downmixer should use.
-    """
-
-    async def search(self, song: Song) -> Optional[list[LyricsSearchResult]]:
-        """Retrieves search results as list of `LyricsSearchResult` objects ordered by match, highest to lowest.
-        Can return None if a problem occurs.
-
-        Args:
-            song (Song): Song object which will be searched.
-
-        Returns:
-            Optional list containing the search results as `LyricsSearchResult` objects.
-        """
-        raise NotImplementedError
-
-    async def get_lyrics(self, result: LyricsSearchResult) -> Optional[str]:
-        """Retrieves lyrics for a specific search result from this provider.
-
-        Args:
-            result (LyricsSearchResult): The song being searched.
-
-        Returns:
-            Optional string with the lyrics of the song.
-        """
-        raise NotImplementedError
-
-
-# noinspection PyTypeChecker
-class BaseInfoProvider(BaseProvider):
-    """Base class for all song info providers. Defines the interface that any song info provider in Downmixer should
-    use.
-
-    Info providers are streaming platforms where a user has a library of songs, a.k.a. Spotify, YouTube Music,
-    Deezer, Apple Music, etc. Used to get the user's library and read the data of that song on said platform.
-    """
-
-    connected = False
-
-    def _check_connection(self):
-        if not self.connected:
-            raise NotConnectedException(
-                "Not connected to platform, cannot retrieve data"
+        if any(char.isspace() for char in self.name):
+            raise ValueError(
+                "Provider name cannot contain whitespace characters. Use the 'pretty_name' attribute for human readable names."
             )
 
-    def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
-        pass
+        self.options = utils.merge_dicts_with_priority(self._default_options, options)
+        self.logger = logger
 
-    def get_resource_type(self, value: str) -> ResourceType | None:
-        """Determines the `ResourceType` of the library item.
+        self.connection = connection
+        self.client = self.connection.client
+        if not self.connection.ready:
+            NotInitializedError()
 
-        Returns:
-            Instance of `ResourceType` enum.
-        """
-        pass
+    def change_connection(self, new: Connection) -> None:
+        """Change the provider's Connection object, ensuring that it's ready attributes are set.
 
-    def connect(self):
-        """Connects to the info provider. Should set the `connected` attribute to True if successful."""
-        pass
-
-    def search(self, query: str) -> InfoSearchResultList:
-        """Searches for a query on the info provider and returns an `InfoSearchResultList` object.
+        !!! warning
+            It's not guaranteed that a connection change will go well. None of the built-in providers have issues with
+            this, however be careful when using third-party or custom providers.
 
         Args:
-            query: String containing the search query.
-        Returns:
-            InfoSearchResultList: Object containing the search results.
+            new (Connection): Connection object to be changed.
         """
-        self._check_connection()
+        self.connection = new
+        self.client = self.connection.client
 
-        pass
-
-    def search_song(self, song: Song) -> list[InfoSearchResult]:
-        """Searches for a song on the info provider and returns a list of `InfoSearchResult` objects ordered by match,
-        highest to lowest.
-
-        Args:
-            song: Song object which will be searched.
-        Returns:
-            list[InfoSearchResult]: List containing the search results as `InfoSearchResult` objects.
-        """
-        self._check_connection()
-
-        pass
-
-    def get_song(self, track_id: str) -> Song:
-        """Retrieve a song from the info provider. Returns a new Song object with the metadata from
-        the provider.
-
-        Args:
-            track_id (str): A string containing a valid ID for the provider.
+    @classmethod
+    def get_connections(cls) -> list[type[Connection]]:
+        """Return the list of connection types supported by this provider.
 
         Returns:
-            Song object with the metadata retrieved from the provider.
+            A list of Connection subclasses that can be used with this provider.
         """
-        self._check_connection()
+        raise NotImplementedError
 
-        if not self.check_valid_url(track_id, [ResourceType.SONG]):
-            raise ValueError(f"{track_id} is an invalid song URL or ID")
-
-        pass
-
-    def get_all_playlist_songs(self, playlist_id: str) -> list[Song]:
-        """Retrieves the all the songs from a playlist as a list.
-        Args:
-            playlist_id (str): A string containing a valid ID for the provider.
-
-        Returns:
-            User's playlists as a list of Song objects.
-        """
-        self._check_connection()
-
-        if not self.check_valid_url(
-            playlist_id, [ResourceType.PLAYLIST, ResourceType.ALBUM]
-        ):
-            raise ValueError(f"{playlist_id} is an invalid playlist URL or ID")
-
-        pass
-
-    def get_all_user_playlists(self) -> list[Playlist]:
-        """Retrieves the all the user's playlists in a list.
-
-        Returns:
-            User's playlists as a list of Playlist objects.
-        """
-        self._check_connection()
-        pass
-
-    def get_all_user_albums(self) -> list[Playlist]:
-        """Retrieves the all the user's saved albums in a list.
-
-        Returns:
-            User's albums as a list of Album objects.
-        """
-        self._check_connection()
-        pass
-
-    def get_all_user_songs(self) -> list[Song]:
-        """Retrieves the all the user's liked/saved songs in a list (for example, on Spotify, should return user's
-        saved tracks).
-
-        Returns:
-            User's playlists as a list of Playlist objects.
-        """
-        self._check_connection()
-        pass
+    def __getattr__(self, name: str):
+        """Proxy attribute access to the underlying connection object."""
+        return getattr(self.connection, name)
 
 
-# noinspection PyTypeChecker
-class NotConnectedException(Exception):
-    """Exception raised when trying to use an info provider without being connected."""
+def list_providers() -> list[type[BaseProvider]]:
+    """Discover and return all available provider classes.
 
-    pass
+    Scans the providers package for subpackages containing a `get_provider` function
+    and collects all provider classes.
 
-
-# TODO: Add support for importing third-party providers
-def _import_submodules(prefix: str):
-    providers_path = str(Path(__file__).parent.joinpath(prefix).absolute())
+    Returns:
+        A list of BaseProvider subclasses found in the providers package.
+    """
+    providers_path = str(Path(__file__).parent.absolute())
     current_package_name = sys.modules[__name__].__name__
 
+    loaded: list[type[BaseProvider]] = []
     for loader, name, is_pkg in pkgutil.walk_packages([providers_path]):
-        importlib.import_module(f"{current_package_name}.{prefix}.{name}")
+        if is_pkg:
+            imported = importlib.import_module(f"{current_package_name}.{name}")
+            try:
+                func = getattr(imported, "get_provider")
+                loaded.append(func())
+            except AttributeError:
+                logger.error(
+                    f"Module {current_package_name}.{name} does not contain a get_provider function"
+                )
+                continue
+
+    return loaded
 
 
-def get_all_audio_providers() -> list[Type[BaseAudioProvider]]:
-    """Imports providers from internal submodules folder and returns a list containing all subclasses of
-    BaseAudioProvider."""
-    _import_submodules("audio")
-    return BaseAudioProvider.__subclasses__()
+# noinspection PyProtocol
+def list_protocols() -> list[type[Protocol]]:
+    """Return all protocol classes defined in the protocols module.
+
+    Returns:
+        A list of Protocol subclasses (e.g., SupportsMetadata, SupportsAudioDownload).
+    """
+    current_package_name = sys.modules[__name__].__name__
+
+    imported = importlib.import_module(f"{current_package_name}.protocols")
+    found = []
+    for name, obj in imported.__dict__.items():
+        if not inspect.isclass(obj):
+            continue
+
+        if (
+            issubclass(obj, Protocol)
+            and obj is not Protocol
+            and obj.__module__.startswith("downmixer")
+        ):
+            found.append(obj)
+
+    return found
 
 
-def get_all_lyrics_providers() -> list[Type[BaseLyricsProvider]]:
-    """Imports providers from internal submodules folder and returns a list containing all subclasses of
-    BaseLyricsProvider."""
-    _import_submodules("lyrics")
-    return BaseLyricsProvider.__subclasses__()
+@dataclass
+class ProviderInformation:
+    """Information about a provider including its supported protocols and connections. This class facilitates
+    parsing of providers and their supported protocols.
+
+    Attributes:
+        class_name: The name of the provider class.
+        class_ref: A reference to the provider class itself.
+        protocols: List of protocol classes the provider implements.
+        connections: List of connection classes the provider supports.
+    """
+
+    class_name: str
+    class_ref: type
+    protocols: list[type[Protocol]] = field(default_factory=list)
+    connections: list[type[Connection]] = field(default_factory=list)
+
+    def __contains__(self, item):
+        if isinstance(item, type):
+            return item in self.protocols
+        elif isinstance(item, Connection):
+            return type(item) in self.connections
+        elif isinstance(item, str):
+            return type(item) in self.protocols
+        else:
+            return False
+
+    def __hash__(self):
+        return hash(self.class_name) + hash(self.class_ref)
+
+    def __eq__(self, other):
+        if self.class_name != other.class_name or self.class_ref != other.class_ref:
+            return False
+        return True
 
 
-def get_all_info_providers() -> list[Type[BaseInfoProvider]]:
-    """Imports providers from internal submodules folder and returns a list containing all subclasses of
-    BaseInfoProvider."""
-    _import_submodules("info")
-    return BaseInfoProvider.__subclasses__()
+def get_all_providers_info() -> list[ProviderInformation]:
+    """Get detailed information about all available providers.
+
+    Returns:
+        A list of ProviderInformation objects, each containing the provider's
+        class name, class reference, implemented protocols, and supported connections.
+    """
+    protocol_list = list_protocols()
+    provider_list = list_providers()
+
+    found: list[ProviderInformation] = []
+    for provider in provider_list:
+        found.append(
+            ProviderInformation(
+                class_name=provider.__class__.__name__,
+                class_ref=provider,
+                protocols=[x for x in protocol_list if issubclass(provider, x)],
+                connections=provider.get_connections(),
+            )
+        )
+
+    return found

@@ -1,3 +1,6 @@
+"""Utility functions for the `matching` submodule."""
+
+
 def remap(x: float, o_min: float, o_max: float, n_min: float, n_max: float) -> float:
     """Linearly map one range to another. For example, if the original range is 0 to 10 and the new range is 0 to 5,
     and `x` value of 5 will result in an output of 2.5.
@@ -40,13 +43,15 @@ def remap(x: float, o_min: float, o_max: float, n_min: float, n_max: float) -> f
     return result
 
 
-def ease(x: float) -> float:
-    """Returns `y` according to [this graph](https://www.desmos.com/calculator/3guvoyxg4z).
+def ease(x: float, falloff: float = 4.8) -> float:
+    """Returns $y$ according to the equation $y=1-(f*x^2)$, where $f$ is an arbitrary "falloff" value.
 
     Args:
         x (float): The value to be placed in the curve.
+        falloff (float): An arbitrary value that determines how sharply the value for $y$ decreases as $x$ increases.
+            Default is 4.8, picked simply because it gave fairly good results.
 
     Returns:
         y (float): The value placed in the curve.
     """
-    return 1 - (4.8 * x * x)
+    return 1 - (falloff * x * x)

@@ -1,86 +1,49 @@
+"""Types for wrapping search results from providers."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Generic, Optional, TypeVar
 
-from downmixer.matching import MatchQuality, MatchResult
-from downmixer.types.library import Album, Artist, Playlist, Song, User
+from downmixer.types.library import BaseLibraryItem, ResourceType
 
-
-@dataclass
-class AudioSearchResult:
-    """Holds data about a result from a `BaseAudioProvider` instance."""
-
-    provider: str
-    match: MatchResult
-    download_url: str
-    original_song: Song
-    result_song: Song
-
-    @property
-    def song(self) -> Song:
-        """Compares the match quality with a set threshold and returns the most appropriate choice between the
-        original song from Spotify or the result given by the provider.
-
-        Returns:
-            song (Song): The appropriate song object.
-        """
-        if self.match.quality == MatchQuality.PERFECT or self.match.quality.GREAT:
-            return self.original_song
-        else:
-            return self.result_song
+T = TypeVar("T", bound=BaseLibraryItem)
 
 
 @dataclass
-class LyricsSearchResult:
-    """Holds data about a result from a `BaseLyricsProvider` instance."""
+class SearchResult(Generic[T]):
+    """A wrapper for search results that tracks their provider origin.
+
+    This generic class wraps any `BaseLibraryItem` subtype (Song, Album, Artist, etc.)
+    and associates it with the provider it came from. It also supports transparent
+    attribute access to the wrapped result.
+
+    Attributes:
+        provider: Name of the provider that returned this result (e.g., "spotify", "youtube_music").
+        result: The actual library item returned by the search.
+        source: Optional reference to the original item being searched for, useful for matching.
+
+    Example:
+        >>> result = SearchResult(provider="spotify", result=song)
+        >>> result.name  # Delegates to song.name
+        "Never Gonna Give You Up"
+        >>> result.resource_type
+        ResourceType.SONG
+    """
 
     provider: str
-    match: MatchResult
-    name: str
-    artist: str
-    url: str
-
-
-@dataclass
-class InfoSearchResult:
-    """Holds data about a result from a `BaseInfoProvider` instance."""
-
-    provider: str
-    original: Song | Album | Artist | Playlist | User
-    result: Song | Album | Artist | Playlist | User
-    match: MatchResult | None = None
-
-
-@dataclass
-class InfoSearchResultList:
-    """Holds data about multiple results from a `BaseInfoProvider` instance.
-
-    Should always contain a raw list, optionally parsed to the internal models."""
-
-    provider: str
-    results: list[Song | Album | Artist | Playlist | User]
+    result: T
+    source: Optional[T] = None
 
     @property
-    def songs(self) -> list[Song] | None:
-        parsed = [x for x in self.results if isinstance(x, Song)]
-        return parsed
+    def resource_type(self) -> ResourceType:
+        """Returns the resource type of the wrapped result."""
+        return type(self.result).get_resource_type()
 
-    @property
-    def albums(self) -> list[Album] | None:
-        parsed = [x for x in self.results if isinstance(x, Album)]
-        return parsed
+    def __getattr__(self, name: str):
+        """Delegate attribute access to the wrapped result object."""
+        return getattr(self.result, name)
 
-    @property
-    def artists(self) -> list[Artist] | None:
-        parsed = [x for x in self.results if isinstance(x, Artist)]
-        return parsed
-
-    @property
-    def playlists(self) -> list[Playlist] | None:
-        parsed = [x for x in self.results if isinstance(x, Playlist)]
-        return parsed
-
-    @property
-    def users(self) -> list[User] | None:
-        parsed = [x for x in self.results if isinstance(x, User)]
-        return parsed
+    def __dir__(self):
+        """Include wrapped result's attributes in dir() for better introspection/IDE completion."""
+        return sorted(set(super().__dir__() + list(dir(self.result))))

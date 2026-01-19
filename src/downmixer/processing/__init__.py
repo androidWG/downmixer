@@ -10,24 +10,31 @@ from typing import Type
 
 from downmixer.file_tools import tag, utils
 from downmixer.file_tools.convert import Converter
-from downmixer.providers import BaseAudioProvider, BaseInfoProvider, BaseLyricsProvider
-from downmixer.types.processing import Download
+from downmixer.providers import BaseProvider, SupportsLibrary
+from downmixer.providers.protocols import (
+    SupportsAudioDownload,
+    SupportsLyrics,
+    SupportsMetadata,
+)
+from downmixer.types.library import ResourceType
+from downmixer.types.processing import LocalFile
 
 logger = logging.getLogger("downmixer").getChild(__name__)
 
 
-async def _convert_download(download: Download) -> Download:
-    converter = Converter(download)
+async def _convert_download(local_file: LocalFile) -> LocalFile:
+    converter = Converter(local_file)
     return await converter.convert()
 
 
 class BasicProcessor:
+    """Class demonstrating how to orchestrate downloads with Downmixer's functions. Only provides basic capabilities."""
+
     def __init__(
         self,
-        info_provider: BaseInfoProvider,
-        audio_provider_class: Type[BaseAudioProvider],
-        audio_provider_settings: str | None,
-        lyrics_provider: BaseLyricsProvider,
+        info_provider: BaseProvider | SupportsMetadata | SupportsLibrary,
+        audio_provider: BaseProvider | SupportsMetadata | SupportsAudioDownload,
+        lyrics_provider: BaseProvider | SupportsMetadata | SupportsLyrics | None,
         output_folder: Path,
         temp_folder: Path,
         threads: int = 3,
@@ -40,8 +47,7 @@ class BasicProcessor:
 
         Args:
             info_provider (BaseInfoProvider): Class instance to use when searching an ID.
-            audio_provider_class (Type[BaseAudioProvider]): Class reference to use when downloading songs.
-            audio_provider_settings (str, optional): JSON formatted settings for the BaseAudioProvider.
+            audio_provider (Type[BaseAudioProvider]): Class reference to use when downloading songs.
             lyrics_provider (BaseLyricsProvider): Class instance to use when downloading lyrics.
             output_folder (str): Folder path where the final file will be placed.
             temp_folder (str): Folder path where temporary files will be placed and removed from when processing
@@ -52,19 +58,20 @@ class BasicProcessor:
         self.temp_folder = temp_folder
 
         self.info_provider = info_provider
-        self.audio_provider_class = audio_provider_class
-        self.audio_provider_settings = audio_provider_settings
+        self.audio_provider = audio_provider
         self.lyrics_provider = lyrics_provider
 
         self.max_retries = max_retries
         self.semaphore = asyncio.Semaphore(threads)
 
-    async def _get_lyrics(self, download: Download):
+    def _get_lyrics(self, local_file: LocalFile):
         # TODO: Test if lyrics are actually working
-        lyrics_results = await self.lyrics_provider.search(download.song)
+        lyrics_results = self.lyrics_provider.search(
+            local_file.original.title, [ResourceType.SONG]
+        )
         if lyrics_results is not None:
-            lyrics = await self.lyrics_provider.get_lyrics(lyrics_results[0])
-            download.song.lyrics = lyrics
+            lyrics = self.lyrics_provider.fetch_lyrics(lyrics_results[0].result)
+            local_file.original.lyrics = lyrics
 
     async def pool_processing(self, song_id: str):
         async with self.semaphore:
@@ -89,36 +96,34 @@ class BasicProcessor:
 
         Args:
             playlist_id (str): ID for the playlist to be downloaded."""
-        songs = self.info_provider.get_all_playlist_songs(playlist_id)
+        songs = self.info_provider.fetch_list_songs(playlist_id)
 
         tasks = [self.pool_processing(s.id) for s in songs]
         await asyncio.gather(*tasks)
 
     async def process_song(self, song_id: str):
-        """Searches and downloads a single song based on data provided by a `BaseInfoProvider`.
+        """Searches and downloads a single song based on data provided by a `BaseProvider` implementing
+        `SupportsMetadata` and another implementing `SupportsAudioDownload`.
 
         Args:
             song_id (str): Valid ID of a single track.
         """
-        song = self.info_provider.get_song(song_id)
-        audio_provider = self.audio_provider_class(self.audio_provider_settings)
+        song = self.info_provider.fetch_song(song_id)
+        result = self.audio_provider.search(song.title, [ResourceType.SONG])
 
-        result = await audio_provider.search(song)
         if result is None:
             logger.warning("Song not found", extra={"songinfo": song.__dict__})
             return
-        downloaded = await audio_provider.download(result[0], self.temp_folder)
+        downloaded = self.audio_provider.fetch_audio(result[0], self.temp_folder)
         converted = await _convert_download(downloaded)
 
-        await self._get_lyrics(converted)
+        self._get_lyrics(converted)
         tag.tag_download(converted)
 
         new_name = (
-            utils.make_sane_filename(converted.song.title) + converted.filename.suffix
+            utils.make_sane_filename(converted.original.title) + converted.path.suffix
         )
 
         self.output_folder.mkdir(parents=True, exist_ok=True)
-        logger.debug(
-            f"Moving file from '{converted.filename}' to '{self.output_folder}'"
-        )
-        shutil.move(converted.filename, self.output_folder.joinpath(new_name))
+        logger.debug(f"Moving file from '{converted.path}' to '{self.output_folder}'")
+        shutil.move(converted.path, self.output_folder.joinpath(new_name))

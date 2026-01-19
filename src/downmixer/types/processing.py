@@ -1,53 +1,43 @@
+"""Types for representing downloaded and processed audio files."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 from downmixer.file_tools import AudioCodecs
-from downmixer.types.search import AudioSearchResult
+from downmixer.matching import MatchResult, match
+from downmixer.types.library import Song
 
 
 @dataclass
-class Download(AudioSearchResult):
-    """A child of `AudioSearchResult` which has been successfully downloaded. Contains data about the downloaded
-    file and its path.
+class LocalFile:
+    """Represents a downloaded audio file with metadata about its source and quality.
+
+    This class links a downloaded file to both its source (the song from the download provider)
+    and the original song being matched. It automatically calculates the match quality between
+    source and original upon initialization.
 
     Attributes:
-        filename (Path): Path to the downloaded song on the system.
-        bitrate (float): The file's bitrate in kbps.
-        audio_codec (AudioCodecs): One of the supported audio codecs from `AudioCodecs` enum.
+        source: The song metadata from the download provider (e.g., YouTube Music).
+        original: The original song being matched against (e.g., from Spotify).
+        path: Filesystem path to the downloaded audio file.
+        audio_codec: The audio codec/format of the file.
+        size: File size in bytes.
+        bitrate: Audio bitrate in Kbps.
+        match: Match result comparing source to original, auto-calculated on init.
     """
 
-    filename: Path
-    bitrate: float
+    source: Song
+    original: Song
+
+    path: Path
     audio_codec: AudioCodecs
+    size: Optional[int] = None
+    bitrate: Optional[float] = None
 
-    @classmethod
-    def from_parent(
-        cls,
-        parent: AudioSearchResult,
-        filename: Path,
-        bitrate: float,
-        audio_codec: AudioCodecs,
-    ):
-        """Make a Download instance with the information from a parent `AudioSearchResult` class.
+    match: MatchResult = None
 
-        Args:
-            parent (AudioSearchResult): The class instance being used.
-            filename (Path): Path to the downloaded song on the system.
-            bitrate (float): The file's bitrate in kbps.
-            audio_codec (AudioCodecs): One of the supported audio codecs from `AudioCodecs` enum.
-
-        Returns:
-            cls (Download): Download instance with attributes from the `parent` object and other provided info.
-        """
-        return cls(
-            provider=parent.provider,
-            match=parent.match,
-            result_song=parent.result_song,
-            original_song=parent.original_song,
-            download_url=parent.download_url,
-            filename=filename,
-            bitrate=bitrate,
-            audio_codec=audio_codec,
-        )
+    def __post_init__(self):
+        self.match = match(self.source, self.original)

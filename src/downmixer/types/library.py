@@ -3,58 +3,60 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, auto
 from typing import Any, Optional
 
 from slugify import slugify
 
+__all__ = [
+    "Album",
+    "AlbumType",
+    "Artist",
+    "ResourceType",
+    "Song",
+    "User",
+    "Playlist",
+    "BaseLibraryItem",
+]
+
 
 class AlbumType(Enum):
-    ALBUM = 1
-    SINGLE = 2
-    COMPILATION = 3
+    """Classification of album release types."""
+
+    ALBUM = auto()
+    """A full-length album release."""
+    SINGLE = auto()
+    """A single track or EP release."""
+    COMPILATION = auto()
+    """A compilation or "greatest hits" collection."""
 
 
 class ResourceType(Enum):
-    """Enum representing the type of resource being handled."""
+    """Enum representing the type of resource being handled. The UNKNOWN value is used when a provider has IDs that are
+    valid for multiple types, but can't determine which exact type."""
 
-    SONG = 1
-    ALBUM = 2
-    ARTIST = 3
-    PLAYLIST = 4
-    USER = 5
-
-
-@dataclass
-class User:
-    """Base class for a user of a music library."""
-
-    id: str = None
-    name: Optional[str] = None
-
-    @classmethod
-    def from_provider(cls, data: Any):
-        """Create an instance of this class from data coming from a provider's API.
-
-        Args:
-            data (Any): Data from the provider's API.
-
-        Returns:
-             An instance of this class.
-        """
-        pass
-
-    def __hash__(self):
-        if self.id:
-            return hash(self.id)
-        else:
-            return hash(self.name)
-
-    def __str__(self):
-        return f"{self.name} ({self.id})" if self.name else self.id
+    SONG = auto()
+    ALBUM = auto()
+    ARTIST = auto()
+    PLAYLIST = auto()
+    USER = auto()
+    UNKNOWN = auto()
 
 
 class BaseLibraryItem:
+    """Base class for all library item types.
+
+    Provides common functionality for converting provider-specific data into
+    standardized Downmixer types. Subclasses should set `_resource_type` and
+    override `from_provider()` in their provider-specific adapter classes.
+    """
+
+    _resource_type: ResourceType
+
+    @classmethod
+    def get_resource_type(cls) -> ResourceType:
+        """Returns the resource type for this class."""
+        return cls._resource_type
 
     @classmethod
     def from_provider(cls, data: Any, extra_data: dict = None):
@@ -80,12 +82,36 @@ class BaseLibraryItem:
         Returns:
             A list with instances of this class.
         """
-        return [cls.from_provider(x) for x in data]
+        return [cls.from_provider(x, extra_data) for x in data]
+
+
+@dataclass
+class User(BaseLibraryItem):
+    """Base class for a user of a music library."""
+
+    _resource_type = ResourceType.USER
+
+    id: str = None
+    name: Optional[str] = None
+    handle: Optional[str] = None
+
+    def __hash__(self):
+        if self.id:
+            return hash(self.id)
+        elif self.handle:
+            return hash(self.handle)
+        else:
+            return hash(self.name)
+
+    def __str__(self):
+        return f"{self.name} ({self.id})" if self.name else self.id
 
 
 @dataclass
 class Artist(BaseLibraryItem):
     """Holds info about an artist."""
+
+    _resource_type = ResourceType.ARTIST
 
     name: str
     images: Optional[list[str]] = None
@@ -144,6 +170,8 @@ class Artist(BaseLibraryItem):
 @dataclass
 class Album(BaseLibraryItem):
     """Holds info about an album. `cover` should be a string containing a valid URL."""
+
+    _resource_type = ResourceType.ALBUM
 
     name: str
     available_markets: Optional[list[str]] = None
@@ -234,6 +262,8 @@ class Album(BaseLibraryItem):
 @dataclass
 class Song(BaseLibraryItem):
     """Holds info about a song."""
+
+    _resource_type = ResourceType.SONG
 
     name: str
     artists: list[Artist]
@@ -358,6 +388,10 @@ class Song(BaseLibraryItem):
 
 @dataclass
 class Playlist(BaseLibraryItem):
+    """Holds info about a playlist."""
+
+    _resource_type = ResourceType.PLAYLIST
+
     name: str
     description: Optional[str] = None
     tracks: Optional[list[Song]] = None
