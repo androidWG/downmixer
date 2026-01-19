@@ -13,41 +13,55 @@ There is no CLI. Instead, you write Python scripts that use Downmixer's building
 
 ## Quick Start
 
+If you'd like a simple command-line tool to download Spotify tracks using YTMusic (ala spotDL), you can create a 
+simple script like described below. First, download downmixer using `pip`:
+
+```shell
+pip install downmixer
+```
+
+Note that you will need a [Spotify Developer account](https://developer.spotify.com) and an [app set up](https://developer.spotify.com/documentation/web-api/tutorials/getting-started?h=create#create-an-app) on your Dashboard. Including a .env file is the easiest way to provide that info.
+
+```dotenv linenums="1"
+SPOTIPY_CLIENT_ID='<your client ID>'
+SPOTIPY_CLIENT_SECRET='<your client secret>'
+SPOTIPY_REDIRECT_URI='<a redirect URI set up on your app>'
+```
+
 ```py linenums="1"
 import asyncio
 from pathlib import Path
+from dotenv import load_dotenv
+from downmixer.processing import BasicProcessor
 from downmixer.providers.spotify import SpotifyProvider, SpotifyConnection
 from downmixer.providers.yt_music import YTMusicProvider, YTMusicBasicConnection
-from downmixer.file_tools import tag
-from downmixer.file_tools.convert import Converter
-from downmixer.types.library import ResourceType
 
-async def download_song(song_id: str, output: Path):
-    # Initialize Spotify connection (requires OAuth)
-    spotify_conn = SpotifyConnection()
-    spotify_conn.initialize()
-    spotify_conn.authenticate()
-    spotify = SpotifyProvider(spotify_conn)
+# load Spotify API credentials
+load_dotenv()
 
-    # Get metadata from Spotify
-    song = spotify.fetch_song(song_id)
+spotify_conn = SpotifyConnection()
+spotify_conn.initialize()  # REMEMBER TO INITIALIZE THE CONNECTION!
+spotify_conn.authenticate()  # providers will NOT initialize them automatically.
+spotify = SpotifyProvider(spotify_conn)
 
-    # Initialize YouTube Music connection (no auth required)
-    ytmusic_conn = YTMusicBasicConnection()
-    ytmusic_conn.initialize()
-    ytmusic = YTMusicProvider(ytmusic_conn)
+ytmusic_conn = YTMusicBasicConnection()
+ytmusic_conn.initialize()  # YouTube Music connection doesn't need to be authenticated.
 
-    # Download from YouTube Music
-    results = ytmusic.search(song.title, [ResourceType.SONG])
-    local_file = ytmusic.fetch_audio(results[0], output)
+processor = BasicProcessor(
+    info_provider=SpotifyProvider(spotify_conn),
+    audio_provider=YTMusicProvider(ytmusic_conn),
+    lyrics_provider=None,  # Downmixer does not have any built-in lyrics providers.
+    output_folder=Path("./music"),
+    temp_folder=Path("./temp"),
+    threads=3,
+    max_retries=10,
+)
 
-    # Convert and tag
-    converted = await Converter(local_file).convert()
-    tag.tag_download(converted)
+# Process a single song
+asyncio.run(processor.process_song("spotify:track:abc123"))
 
-    return converted
-
-asyncio.run(download_song("spotify:track:abc123", Path("./downloads")))
+# Process an entire playlist with concurrency
+asyncio.run(processor.process_playlist("spotify:playlist:xyz789"))
 ```
 
 ## Core Concepts
@@ -116,46 +130,6 @@ a YouTube Premium account.
 You can also swap a Provider's Connection object on the fly by using 
 [`Base.Provider.change_connection()`](../reference/providers#downmixer.providers.BaseProvider.change_connection), 
 and nothing stops you from making _infinite_ provider instances with _dozens_ of different Connections!
-
-## Example
-
-The [`BasicProcessor`](../reference/processing/) class demonstrates a complete implementation:
-
-```py linenums="1"
-from downmixer.processing import BasicProcessor
-from downmixer.providers.spotify import SpotifyProvider, SpotifyConnection
-from downmixer.providers.yt_music import YTMusicProvider, YTMusicBasicConnection
-
-# Initialize Spotify connection (requires OAuth)
-spotify_conn = SpotifyConnection()
-spotify_conn.initialize()
-spotify_conn.authenticate()
-
-# Initialize YouTube Music connection (no auth required)
-ytmusic_conn = YTMusicBasicConnection()
-ytmusic_conn.initialize()
-
-processor = BasicProcessor(
-    info_provider=SpotifyProvider(spotify_conn),
-    audio_provider=YTMusicProvider(ytmusic_conn),
-    output_folder=Path("./music"),
-    temp_folder=Path("./temp"),
-    threads=3,
-    max_retries=10,
-)
-
-# Process a single song
-await processor.process_song("spotify:track:abc123")
-
-# Process an entire playlist with concurrency
-await processor.process_playlist("spotify:playlist:xyz789")
-```
-
-Key patterns in `BasicProcessor`:
-
-- **Async semaphore** - Limits concurrent downloads via `asyncio.Semaphore`
-- **Retry logic** - Retries failed downloads up to `max_retries` times
-- **Provider separation** - Different providers for metadata, audio, and lyrics
 
 ## Building Custom Workflows
 
