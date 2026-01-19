@@ -6,7 +6,7 @@ import asyncio
 import logging
 import shutil
 from pathlib import Path
-from typing import Type, Union
+from typing import Type
 
 from downmixer.file_tools import tag, utils
 from downmixer.file_tools.convert import Converter
@@ -32,9 +32,9 @@ class BasicProcessor:
 
     def __init__(
         self,
-        info_provider: Union[BaseProvider, SupportsMetadata, SupportsLibrary],
-        audio_provider: Union[BaseProvider, SupportsMetadata, SupportsAudioDownload],
-        lyrics_provider: Union[BaseProvider, SupportsMetadata, SupportsLyrics],
+        info_provider: BaseProvider | SupportsMetadata | SupportsLibrary,
+        audio_provider: BaseProvider | SupportsMetadata | SupportsAudioDownload,
+        lyrics_provider: BaseProvider | SupportsMetadata | SupportsLyrics | None,
         output_folder: Path,
         temp_folder: Path,
         threads: int = 3,
