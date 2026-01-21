@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-            fetch-depth: 0
+          fetch-depth: 0
       - uses: actions/setup-python@v4
         with:
           python-version: 3.x
@@ -21,5 +21,6 @@ jobs:
         with:
           key: ${{ github.ref }}
           path: .cache
-      - run: pip install mkdocs-material mkdocstrings[python] mkdocs-gen-files mkdocs mkdocs-awesome-pages-plugin
-      - run: mkdocs gh-deploy -b pages
+      - run: pip install uv
+      - run: uv sync --dev
+      - run: uv run mkdocs gh-deploy -b pages
