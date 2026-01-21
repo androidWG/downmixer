@@ -1,6 +1,6 @@
 [project]
 name = "downmixer"
-version = "0.1.0a0"
+version = "0.1.0b1"
 description = "Synchronize streaming libraries easily!"
 authors = [{ name = "neufter", email = "neufter.dev@pm.me" }]
 requires-python = ">=3.10"

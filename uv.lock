@@ -377,7 +377,7 @@ wheels = [
 
 [[package]]
 name = "downmixer"
-version = "0.1.0a0"
+version = "0.1.0b1"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },
