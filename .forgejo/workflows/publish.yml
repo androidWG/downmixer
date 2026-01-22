@@ -19,17 +19,12 @@ jobs:
           path: .cache
       - name: install uv
         run: pip install uv
-      - name: check version
-        id: pkg_version
-        run: uv version --short >> $FORGEJO_OUTPUT
-      - name: check latest on PyPI
+      - name: verify version
         id: latest_json
-        run: echo "json=$(pip index versions downmixer --pre --json)" >> $FORGEJO_OUTPUT
-      - name: verify that version was bumped
-        env:
-          CURRENT: ${{ steps.pkg_version.outputs }}
-          LATEST: ${{ fromJSON(setps.latest_json.outputs.json).latest }}
-        run: test "$(printf '%s\n' "$CURRENT" "$LATEST" | sort -V | head -n 1)" != "$CURRENT"
+        run: | 
+          pip index versions downmixer --pre --json >> $LATEST
+          uv version --short >> $CURRENT
+          test "$(printf '%s\n' "$CURRENT" "${{ fromJSON(env.LATEST).latest }}" | sort -V | head -n 1)" != "$CURRENT"
       - name: run tests
         run: uv run pytest -x tests/
       - name: build & publish
