@@ -26,7 +26,7 @@ jobs:
         id: latest_json
         run: echo "json=$(pip index versions downmixer --pre --json)" >> $FORGEJO_OUTPUT
       - name: verify that version was bumped
-        run: |
+        run: | 
           export $LATEST="${{ fromJSON(setps.latest_json.outputs.json).latest }}"
           export $CURRENT="${{ steps.pkg_version.outputs }}"
           test "$(printf '%s\n' "$CURRENT" "$LATEST" | sort -V | head -n 1)" != "$CURRENT"
