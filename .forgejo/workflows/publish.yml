@@ -1,0 +1,38 @@
+on:
+  push:
+    branches:
+      - "ci_test"
+#      - "main"
+jobs:
+  upload:
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v4
+        with:
+          python-version: 3.14
+      - uses: actions/cache@v3
+        with:
+          key: ${{ github.ref }}
+          path: .cache
+      - name: install uv
+        run: pip install uv
+      - name: check version
+        id: pkg_version
+        run: uv version --short >> $FORGEJO_OUTPUT
+      - name: check latest on PyPI
+        id: latest_json
+        run: echo "json=$(pip index versions downmixer --pre --json)" >> $FORGEJO_OUTPUT
+      - name: verify that version was bumped
+        run: |
+          export $LATEST="${{ fromJSON(setps.latest_json.output.json).latest }}"
+          export $CURRENT="${{ steps.pkg_version.output }}"
+          test "$(printf '%s\n' "$CURRENT" "$LATEST" | sort -V | head -n 1)" != "$CURRENT"
+      - name: run tests
+        run: uv run pytest -x tests/
+      - name: build & publish
+        run: | 
+          uv build
+#          uv publish --token='${{ secrets.PYPI_TOKEN }}'
