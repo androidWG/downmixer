@@ -20,8 +20,8 @@ jobs:
       - name: install uv
         run: pip install uv
       - name: verify version
-        id: latest_json
         run: | 
+          set -x
           pip index versions downmixer --pre --json >> $LATEST_JSON
           echo "${{ fromJSON(env.LATEST).latest }}" >> $LATEST
           uv version --short >> $CURRENT
