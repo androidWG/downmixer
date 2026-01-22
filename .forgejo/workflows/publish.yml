@@ -22,12 +22,11 @@ jobs:
       - name: verify version
         id: latest_json
         run: | 
-          set -x
           pip index versions downmixer --pre --json >> $LATEST_JSON
           echo "${{ fromJSON(env.LATEST).latest }}" >> $LATEST
           uv version --short >> $CURRENT
+          echo "Checking $CURRENT against latest published version $LATEST"
           test "$(printf '%s\n' "$CURRENT" "$LATEST" | sort -V | head -n 1)" != "$CURRENT"
-          set +x
       - name: run tests
         run: uv run pytest -x tests/
       - name: build & publish
