@@ -6,7 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0b] - 2026-01-21
+## [0.1.0b2] - 2026-01-21
+
+### Changed
+
+- `pyproject.toml` now better reflects current state of the project, with updated links and classifiers
+
+## [0.1.0b1] - 2026-01-21
 
 > ## ⚠️ Major Architecture Change
 > This release introduces a Protocol-based provider system, replacing the

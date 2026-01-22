@@ -1,17 +1,28 @@
 [project]
 name = "downmixer"
-version = "0.1.0b1"
-description = "Synchronize streaming libraries easily!"
+version = "0.1.0b2"
+description = "Bridge streaming services easily with advanced matching"
 authors = [{ name = "neufter", email = "neufter.dev@pm.me" }]
 requires-python = ">=3.10"
 readme = "README.md"
 classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Programming Language :: Python :: 3",
+    "Development Status :: 4 - Beta",
     "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Multimedia :: Sound/Audio",
     "Typing :: Typed",
+    "Framework :: tox",
+    "Framework :: Pytest",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
     "pytube",
@@ -53,9 +64,10 @@ downmixer = "downmixer:command_line"
 
 # PyPI
 [project.urls]
-Homepage = "https://git.gay/neufter/downmixer"
+Repository = "https://git.gay/neufter/downmixer"
 Documentation = "https://neufter.pages.gay/downmixer"
-"Bug Tracker" = "https://git.gay/neufter/downmixer/issues"
+Changelog = "https://git.gay/neufter/downmixer/src/branch/main/CHANGELOG.md"
+Issues = "https://git.gay/neufter/downmixer/issues"
 
 # Build
 [build-system]
