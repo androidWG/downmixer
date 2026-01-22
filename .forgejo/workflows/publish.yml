@@ -27,8 +27,8 @@ jobs:
         run: echo "json=$(pip index versions downmixer --pre --json)" >> $FORGEJO_OUTPUT
       - name: verify that version was bumped
         env:
-          CURRENT: ${{ steps.pkg_version.output }}
-          LATEST: ${{ fromJSON(setps.latest_json.output.json).latest }}
+          CURRENT: ${{ steps.pkg_version.outputs }}
+          LATEST: ${{ fromJSON(setps.latest_json.outputs.json).latest }}
         run: test "$(printf '%s\n' "$CURRENT" "$LATEST" | sort -V | head -n 1)" != "$CURRENT"
       - name: run tests
         run: uv run pytest -x tests/
