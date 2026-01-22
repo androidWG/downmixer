@@ -1,10 +1,9 @@
 on:
-  push:
-    branches:
-      - "ci_test"
-#      - "main"
+  release:
+    types:
+      - published
 jobs:
-  upload:
+  publish:
     runs-on: docker
     steps:
       - name: install lsb-release
@@ -31,4 +30,4 @@ jobs:
       - name: build & publish
         run: | 
           uv build
-#          uv publish --token='${{ secrets.PYPI_TOKEN }}'
+          uv publish --token='${{ secrets.PYPI_TOKEN }}'
