@@ -26,7 +26,10 @@ class SupportsMetadata(Protocol):
     """
 
     def search(
-        self, query: str, accepted_types: list[ResourceType] = None
+        self,
+        query: str,
+        accepted_types: list[ResourceType] = None,
+        compare_with: Song = None,
     ) -> List[SearchResult]:
         """Search for music resources matching the given query.
 
@@ -34,6 +37,7 @@ class SupportsMetadata(Protocol):
             query: The search query string.
             accepted_types: Optional list of resource types to filter results.
                 If None, all resource types are included.
+            compare_with: Optional Song object to match and sort results from.
 
         Returns:
             A list of SearchResult objects matching the query.

@@ -275,13 +275,17 @@ class YTMusicProvider(BaseProvider):
         return YTMusicUser.from_provider(result)
 
     def search(
-        self, query: str, accepted_types: list[ResourceType] = None
+        self,
+        query: str,
+        accepted_types: list[ResourceType] = None,
+        compare_with: Song = None,
     ) -> List[SearchResult]:
         """Search for music on YouTube Music.
 
         Args:
             query: The search query string.
             accepted_types: Not used; YouTube Music search returns all types.
+            compare_with: Optional Song object to match and sort results from.
 
         Returns:
             A list of SearchResult objects matching the query.
@@ -297,19 +301,29 @@ class YTMusicProvider(BaseProvider):
                 and r["videoType"] == "MUSIC_VIDEO_TYPE_OMV"
             ):
                 parsed_results.append(
-                    SearchResult(self.name, YTMusicSong.from_provider(r))
+                    SearchResult(
+                        self.name, YTMusicSong.from_provider(r), original=compare_with
+                    )
                 )
             elif r["resultType"] == "album":
                 parsed_results.append(
-                    SearchResult(self.name, YTMusicAlbum.from_provider(r))
+                    SearchResult(
+                        self.name, YTMusicAlbum.from_provider(r), original=compare_with
+                    )
                 )
             elif r["resultType"] == "artist":
                 parsed_results.append(
-                    SearchResult(self.name, YTMusicArtist.from_provider(r))
+                    SearchResult(
+                        self.name, YTMusicArtist.from_provider(r), original=compare_with
+                    )
                 )
             elif r["resultType"] == "playlist":
                 parsed_results.append(
-                    SearchResult(self.name, YTMusicPlaylist.from_provider(r))
+                    SearchResult(
+                        self.name,
+                        YTMusicPlaylist.from_provider(r),
+                        original=compare_with,
+                    )
                 )
 
         return parsed_results
@@ -380,7 +394,7 @@ class YTMusicProvider(BaseProvider):
         p = Path(downloaded["filepath"])
         return LocalFile(
             source=result.result,
-            original=result.source,
+            original=result.original,
             path=p,
             bitrate=downloaded["abr"],
             audio_codec=AudioCodecs(downloaded["acodec"]),

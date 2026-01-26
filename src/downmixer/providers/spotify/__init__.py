@@ -310,14 +310,17 @@ class SpotifyProvider(BaseProvider):
         return SpotifyUser.from_provider(result)
 
     def search(
-        self, query: str, accepted_types: list[ResourceType] = None
+        self,
+        query: str,
+        accepted_types: list[ResourceType] = None,
+        compare_with: Song = None,
     ) -> list[SearchResult]:
         """Search for music on Spotify.
 
         Args:
             query: The search query string.
             accepted_types: Resource types to search for. Defaults to songs only.
-
+            compare_with: Optional Song object to match and sort results from.
         Returns:
             A list of SearchResult objects matching the query.
         """
@@ -339,22 +342,30 @@ class SpotifyProvider(BaseProvider):
         parsed_results: list[SearchResult] = []
         if results.get("tracks", None):
             parsed_results += [
-                SearchResult(self.name, SpotifySong.from_provider(i))
+                SearchResult(
+                    self.name, SpotifySong.from_provider(i), original=compare_with
+                )
                 for i in results["tracks"]["items"]
             ]
         if results.get("albums", None):
             parsed_results += [
-                SearchResult(self.name, SpotifyAlbum.from_provider(i))
+                SearchResult(
+                    self.name, SpotifyAlbum.from_provider(i), original=compare_with
+                )
                 for i in results["albums"]["items"]
             ]
         if results.get("playlists", None):
             parsed_results += [
-                SearchResult(self.name, SpotifyPlaylist.from_provider(i))
+                SearchResult(
+                    self.name, SpotifyPlaylist.from_provider(i), original=compare_with
+                )
                 for i in results["playlists"]["items"]
             ]
         if results.get("artists", None):
             parsed_results += [
-                SearchResult(self.name, SpotifyArtist.from_provider(i))
+                SearchResult(
+                    self.name, SpotifyArtist.from_provider(i), original=compare_with
+                )
                 for i in results["artists"]["items"]
             ]
 

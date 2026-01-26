@@ -25,7 +25,15 @@ from downmixer.providers.qobuz.library import (
     QobuzSong,
 )
 from downmixer.types.exceptions import IncompleteSupportWarning, UnsupportedException
-from downmixer.types.library import Album, Artist, Playlist, ResourceType, Song, User
+from downmixer.types.library import (
+    Album,
+    Artist,
+    BaseLibraryItem,
+    Playlist,
+    ResourceType,
+    Song,
+    User,
+)
 from downmixer.types.processing import LocalFile
 from downmixer.types.search import SearchResult
 
@@ -378,15 +386,19 @@ class QobuzProvider(BaseProvider):
         raise UnsupportedException("Qobuz does not support user fetch requests.")
 
     def search(
-        self, query: str, accepted_types: list[ResourceType] = None, limit: int = 20
+        self,
+        query: str,
+        accepted_types: list[ResourceType] = None,
+        compare_with: BaseLibraryItem = None,
+        limit: int = 20,
     ) -> List[SearchResult]:
         """Search for music on Qobuz.
 
         Args:
             query: The search query string.
             accepted_types: Resource types to search for. Defaults to songs only.
+            compare_with: Optional Song object to match and sort results from.
             limit: Maximum number of results per type.
-
         Returns:
             A list of SearchResult objects matching the query.
 
@@ -409,22 +421,30 @@ class QobuzProvider(BaseProvider):
         parsed_results: list[SearchResult] = []
         if results.get(ResourceType.SONG, None):
             parsed_results += [
-                SearchResult(self.name, QobuzSong.from_provider(i))
+                SearchResult(
+                    self.name, QobuzSong.from_provider(i), original=compare_with
+                )
                 for i in results[ResourceType.SONG]
             ]
         if results.get(ResourceType.ALBUM, None):
             parsed_results += [
-                SearchResult(self.name, QobuzAlbum.from_provider(i))
+                SearchResult(
+                    self.name, QobuzAlbum.from_provider(i), original=compare_with
+                )
                 for i in results[ResourceType.ALBUM]
             ]
         if results.get(ResourceType.PLAYLIST, None):
             parsed_results += [
-                SearchResult(self.name, QobuzPlaylist.from_provider(i))
+                SearchResult(
+                    self.name, QobuzPlaylist.from_provider(i), original=compare_with
+                )
                 for i in results[ResourceType.PLAYLIST]
             ]
         if results.get(ResourceType.ARTIST, None):
             parsed_results += [
-                SearchResult(self.name, QobuzArtist.from_provider(i))
+                SearchResult(
+                    self.name, QobuzArtist.from_provider(i), original=compare_with
+                )
                 for i in results[ResourceType.ARTIST]
             ]
 
@@ -478,7 +498,7 @@ class QobuzProvider(BaseProvider):
 
         return LocalFile(
             source=song.result,
-            original=song.source,
+            original=song.original,
             path=filename,
             bitrate=bitrate,
             size=path.stat().st_size,
