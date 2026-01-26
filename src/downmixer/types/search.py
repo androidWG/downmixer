@@ -45,6 +45,14 @@ class SearchResult(Generic[T]):
         """Returns the resource type of the wrapped result."""
         return type(self.result).get_resource_type()
 
+    @property
+    def match(self):
+        if self.result and self.original:
+            if not self._match:
+                self._match = matching.match(self.result, self.original)
+
+        return self._match
+
     def __getattr__(self, name: str):
         """Delegate attribute access to the wrapped result object."""
         return getattr(self.result, name)
