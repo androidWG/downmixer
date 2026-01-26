@@ -285,12 +285,15 @@ class Playlist(BaseLibraryItem):
     description: Optional[str] = None
     tracks: Optional[list[Song]] = None
     images: Optional[list[dict]] = None
+    fingerprint: Optional[str] = None
     id: Optional[str] = None
     url: Optional[str] = None
     owner: Optional[User] = None
 
     def __hash__(self):
-        if self.id:
+        if self.id and self.fingerprint:
+            return hash(self.id + self.fingerprint)
+        elif self.id:
             return hash(self.id)
         else:
             return hash(self.title)
