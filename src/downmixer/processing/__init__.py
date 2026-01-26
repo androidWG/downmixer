@@ -10,8 +10,9 @@ from typing import Type
 
 from downmixer.file_tools import tag, utils
 from downmixer.file_tools.convert import Converter
-from downmixer.providers import BaseProvider, SupportsLibrary
+from downmixer.providers import BaseProvider
 from downmixer.providers.protocols import (
+    SupportsLibrary,
     SupportsAudioDownload,
     SupportsLyrics,
     SupportsMetadata,
@@ -109,7 +110,9 @@ class BasicProcessor:
             song_id (str): Valid ID of a single track.
         """
         song = self.info_provider.fetch_song(song_id)
-        result = self.audio_provider.search(song.title, [ResourceType.SONG])
+        result = self.audio_provider.search(
+            song.title, [ResourceType.SONG], compare_with=song
+        )
 
         if result is None:
             logger.warning("Song not found", extra={"songinfo": song.__dict__})
