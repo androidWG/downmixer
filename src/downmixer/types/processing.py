@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Optional
 
@@ -41,3 +41,10 @@ class LocalFile:
 
     def __post_init__(self):
         self.match = match(self.source, self.original)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> LocalFile:
+        return cls(**data)
