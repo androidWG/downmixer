@@ -38,7 +38,6 @@ class QobuzClient:
             bundle: A Bundle instance containing app ID and secrets.
             logger: Logger instance for logging messages.
         """
-        self.sec = None
         self.secrets = bundle.get_secrets().values()
         self.app_id = bundle.get_app_id()
 
@@ -130,8 +129,7 @@ class QobuzClient:
             True if the secret is valid, False otherwise.
         """
         try:
-            # TODO: fix this and implement it on initialize of Connection
-            self.request("track", 5, sec=sec)
+            self.request("track/get", track_id=7399, sec=sec)
             return True
         except InvalidAppSecretError:
             return False
