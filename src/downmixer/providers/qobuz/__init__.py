@@ -264,23 +264,7 @@ class QobuzProvider(BaseProvider):
         Raises:
             ValueError: If an invalid quality ID is provided.
         """
-        unix = time.time()
-        track_id = id
-        fmt_id = format_id
-        if int(fmt_id) not in (5, 6, 7, 27):
-            raise ValueError("Invalid quality id: choose between 5, 6, 7 or 27")
-        r_sig = "trackgetFileUrlformat_id{}intentstreamtrack_id{}{}{}".format(
-            fmt_id, track_id, unix, self.client.sec if secret is None else secret
-        )
-        r_sig_hashed = hashlib.md5(r_sig.encode("utf-8")).hexdigest()
-        params = {
-            "request_ts": unix,
-            "request_sig": r_sig_hashed,
-            "track_id": track_id,
-            "format_id": fmt_id,
-            "intent": "stream",
-        }
-
+        params = self.client.prepare_signature(str(format_id), id, secret)
         return self.client.request("track/getFileUrl", **params)
 
     def _is_quality_met(self, song_info: dict) -> bool:
