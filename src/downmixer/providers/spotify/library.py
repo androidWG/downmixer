@@ -181,6 +181,7 @@ class SpotifyPlaylist(Playlist):
                 else None
             ),
             images=data["images"],
+            fingerprint=data.get("snapshot_id"),
             id=data["uri"],
             url=data["external_urls"]["spotify"],
             owner=SpotifyUser.from_provider(data["owner"]),
