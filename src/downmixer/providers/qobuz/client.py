@@ -5,6 +5,7 @@ to the Qobuz API, including login and content retrieval.
 """
 
 import hashlib
+import time
 
 import requests
 
@@ -129,11 +130,36 @@ class QobuzClient:
         Returns:
             True if the secret is valid, False otherwise.
         """
+        params = self.prepare_signature("5", "5966783", sec)
+
         try:
-            self.request("track/get", track_id=7399, sec=sec)
+            self.request("track/getFileUrl", **params)
             return True
         except InvalidAppSecretError:
             return False
+
+    def prepare_signature(
+        self, format_id: str, track_id: str, sec: str
+    ) -> dict[str, float | str | int]:
+        """Prepare the parameters for a `getFilUrl` request to Qobuz. Not used by any other endpoint (I think)."""
+        # don't move this; it's in the Client code because both Client
+        # and Provider class need it.
+
+        unix = time.time()
+        if int(format_id) not in (5, 6, 7, 27):
+            raise ValueError("Invalid quality id: choose between 5, 6, 7 or 27")
+        r_sig = "trackgetFileUrlformat_id{}intentstreamtrack_id{}{}{}".format(
+            format_id, track_id, unix, sec if sec else self.sec
+        )
+        r_sig_hashed = hashlib.md5(r_sig.encode("utf-8")).hexdigest()
+        params = {
+            "request_ts": unix,
+            "request_sig": r_sig_hashed,
+            "track_id": track_id,
+            "format_id": format_id,
+            "intent": "stream",
+        }
+        return params
 
     def _get_secrets(self) -> str:
         """Find and set a valid app secret from available secrets.
