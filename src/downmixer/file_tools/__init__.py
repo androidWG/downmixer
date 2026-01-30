@@ -3,17 +3,28 @@
 from enum import Enum
 
 
-class Format(Enum):
-    MP3 = "mp3"
+class Codec(Enum):
+    """Audio encoding format (how the audio data is encoded)."""
+
     FLAC = "flac"
+    MP3 = "mp3"
+    OPUS = "opus"
+    VORBIS = "vorbis"
+    AAC_HE = "mp4a.40.5"
+    AAC_LC = "mp4a.40.2"
+
+
+class Container(Enum):
+    """Audio file container format (determines file extension).
+
+    Some codecs are also their own container (FLAC uses .flac, MP3 uses .mp3),
+    while others are not (Opus and Vorbis use .ogg).
+    """
+
+    FLAC = "flac"
+    MP3 = "mp3"
+    OGG = "ogg"
+    MP4 = "mp4"
     WAV = "wav"
     OPUS = "opus"
-
-
-# TODO: Deal with the fact there's like 5000 different combinations of this
-# https://developer.mozilla.org/en-US/docs/Web/Media/Formats/codecs_parameter#mpeg-4_audio
-class AudioCodecs(Enum):
-    MP4A_40_5 = "mp4a.40.5"
-    MP4A_40_2 = "mp4a.40.2"
-    OPUS = "opus"
-    FLAC = "flac"
+    WEBM = "webm"

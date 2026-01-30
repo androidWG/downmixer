@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ffmpeg.asyncio import FFmpeg
 
-from downmixer.file_tools import Format
+from downmixer.file_tools import Container
 from downmixer.types.processing import LocalFile
 
 logger = logging.getLogger("downmixer").getChild(__name__)
@@ -15,19 +15,20 @@ class Converter:
     """A convenience class to convert a local file to another format using ffmpeg."""
 
     def __init__(
-        self, local_file: LocalFile, format: Format = Format.MP3, bitrate: str = "256k"
+        self,
+        local_file: LocalFile,
+        container: Container = Container.MP3,
+        bitrate: str = "256k",
     ):
-        """Holds information for FFmpeg to convert a download. By default, uses MP3 output format and 320kbps bitrate.
+        """Holds information for FFmpeg to convert a download. By default, uses MP3 output container and 256kbps bitrate.
 
         Args:
-            local_file (Download): Download object to be converted.
-            format (Format): Output format from the Format enum.
+            local_file (LocalFile): Downloaded file to be converted.
+            container (Container): Output container format.
             bitrate (str): Bitrate in kbps as a string denoting value with a 'k' in the end. Passed directly into FFmpeg.
         """
-        # TODO: reconsider converter function in Downmixer
-        # TODO: move local_file param to convert() func
         self.local_file = local_file
-        self.format = format
+        self.container = container
         self.bitrate = bitrate
 
     async def convert(self, delete_original: bool = True) -> LocalFile:
@@ -35,7 +36,7 @@ class Converter:
 
         # TODO: Check if file already exists
         output = str(self.local_file.path).replace(
-            self.local_file.path.suffix, "." + self.format.value
+            self.local_file.path.suffix, "." + self.container.value
         )
         ffmpeg = (
             FFmpeg()

@@ -13,7 +13,7 @@ import yt_dlp
 import ytmusicapi
 from ytmusicapi.exceptions import YTMusicServerError, YTMusicUserError
 
-from downmixer.file_tools import AudioCodecs
+from downmixer.file_tools import Codec, Container
 from downmixer.providers import BaseProvider, Connection
 from downmixer.providers.yt_music.library import (
     YTMusicAlbum,
@@ -392,12 +392,16 @@ class YTMusicProvider(BaseProvider):
 
         self.logger.debug("Creating download object")
         p = Path(downloaded["filepath"])
+        acodec = downloaded["acodec"]
+        ext = p.suffix[1:]
+
         return LocalFile(
             source=result.result,
             original=result.original,
             path=p,
             bitrate=downloaded["abr"],
-            audio_codec=AudioCodecs(downloaded["acodec"]),
+            codec=Codec(acodec),
+            container=Container(ext),
             size=p.stat().st_size,
         )
 

@@ -13,7 +13,7 @@ from typing import List, Optional
 import requests
 from requests import HTTPError
 
-from downmixer.file_tools import AudioCodecs
+from downmixer.file_tools import Codec, Container
 from downmixer.providers import BaseProvider
 from downmixer.providers.connections import AuthenticatedConnection, Connection
 from downmixer.providers.qobuz import bundle
@@ -496,13 +496,18 @@ class QobuzProvider(BaseProvider):
 
         bitrate = (parse["bit_depth"] * (parse["sampling_rate"] * 1000) * 2) / 1000
 
+        ext = extension[1:]
+        codec = Codec.MP3 if ext == "mp3" else Codec.FLAC
+        container = Container(ext)
+
         return LocalFile(
             source=song.result,
             original=song.original,
             path=filename,
             bitrate=bitrate,
             size=path.stat().st_size,
-            audio_codec=AudioCodecs(extension[1:]),
+            codec=codec,
+            container=container,
         )
 
     def is_downloadable(self, song: Song) -> bool:

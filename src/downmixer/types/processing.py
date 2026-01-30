@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Optional
 
-from downmixer.file_tools import AudioCodecs
+from downmixer.file_tools import Codec, Container
 from downmixer.matching import MatchResult, match
 from downmixer.types.library import Song
 
@@ -23,7 +23,8 @@ class LocalFile:
         source: The song metadata from the download provider (e.g., YouTube Music).
         original: The original song being matched against (e.g., from Spotify).
         path: Filesystem path to the downloaded audio file.
-        audio_codec: The audio codec/format of the file.
+        codec: The audio codec used to encode the file.
+        container: The file container format (determines file extension).
         size: File size in bytes.
         bitrate: Audio bitrate in Kbps.
         match: Match result comparing source to original, auto-calculated on init.
@@ -33,7 +34,8 @@ class LocalFile:
     original: Song
 
     path: Path
-    audio_codec: AudioCodecs
+    codec: Codec
+    container: Container
     size: Optional[int] = None
     bitrate: Optional[float] = None
 
