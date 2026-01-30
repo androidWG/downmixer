@@ -30,6 +30,7 @@ class QobuzClient:
     """
 
     auth_token: str
+    sec: str
 
     def __init__(self, bundle: Bundle, logger: LoggerLike):
         """Initialize the Qobuz client with app credentials.
@@ -80,7 +81,7 @@ class QobuzClient:
         self.auth_token = response["user_auth_token"]
         self.session.headers.update({"X-User-Auth-Token": self.auth_token})
 
-        # self.label = response["user"]["credential"]["parameters"]["short_label"]
+        self.sec = self._get_secrets()
 
         # TODO: add try/catch to catch wrong email/password
         return True
@@ -134,7 +135,7 @@ class QobuzClient:
         except InvalidAppSecretError:
             return False
 
-    def _get_secrets(self) -> None:
+    def _get_secrets(self) -> str:
         """Find and set a valid app secret from available secrets.
 
         Iterates through available secrets and tests each one until
@@ -143,16 +144,19 @@ class QobuzClient:
         Raises:
             InvalidAppSecretError: If no valid app secret is found.
         """
+        tested_secret = None
         for secret in self.secrets:
             if not secret:
                 continue
 
             if self._test_secret(secret):
-                self.sec = secret
+                tested_secret = secret
                 break
 
-        if self.sec is None:
+        if tested_secret is None:
             raise InvalidAppSecretError("Can't find any valid app secret.\n")
+        else:
+            return tested_secret
 
 
 class InvalidAppSecretError(BaseException):
