@@ -171,6 +171,7 @@ class Album(BaseLibraryItem):
     available_markets: Optional[list[str]] = None
     artists: Optional[list[Artist]] = None
     date: Optional[str] = None
+    tracks: Optional[list["Song"]] = None
     track_count: Optional[int] = None
     cover: Optional[str] = None
     upc: Optional[str] = None
