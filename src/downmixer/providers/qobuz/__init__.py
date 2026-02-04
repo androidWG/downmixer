@@ -5,8 +5,7 @@ interacting with the Qobuz API. It supports fetching metadata, searching,
 and downloading high-quality audio files.
 """
 
-import hashlib
-import time
+from enum import Enum
 from pathlib import Path
 from typing import List, Optional
 
@@ -44,6 +43,13 @@ RESOURCE_TYPE_MAP = {
     ResourceType.ARTIST: "artist",
 }
 QL_DOWNGRADE = "FormatRestrictedByFormatAvailability"
+
+
+class QobuzQuality(Enum):
+    LOSSY_320KBPS = "5"
+    LOSSLESS_16B_44KHZ = "6"
+    LOSSLESS_24B_44KHZ = "7"  # sample rates under 96KHz
+    LOSSLESS_24B_96KHZ = "27"  # sample rates above 96KHz
 
 
 class QobuzConnection(AuthenticatedConnection):
@@ -224,7 +230,7 @@ class QobuzProvider(BaseProvider):
     _pretty_name = "Qobuz"
 
     _default_options = {
-        "quality": 6,
+        "quality": QobuzQuality.LOSSLESS_16B_44KHZ,
         "downgrade_quality": False,
     }
 
