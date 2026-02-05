@@ -26,7 +26,7 @@ class AlbumType(Enum):
     ALBUM = auto()
     """A full-length album release."""
     SINGLE = auto()
-    """A single track or EP release."""
+    """A single release. Usually one track, but some releases also contains more tracks for instrumental versions, remixes, etc."""
     COMPILATION = auto()
     """A compilation or "greatest hits" collection."""
 
