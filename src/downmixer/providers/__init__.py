@@ -195,6 +195,17 @@ class ProviderInformation:
         return True
 
 
+def get_provider_info(provider: type[BaseProvider]) -> ProviderInformation:
+    protocol_list = list_protocols()
+
+    return ProviderInformation(
+        class_name=provider.__class__.__name__,
+        class_ref=provider,
+        protocols=[x for x in protocol_list if issubclass(provider, x)],
+        connections=provider.get_connections(),
+    )
+
+
 def get_all_providers_info() -> list[ProviderInformation]:
     """Get detailed information about all available providers.
 
