@@ -95,7 +95,7 @@ class YTMusicSong(Song):
                 if data.get("artists") and len(data["artists"]) > 0
                 else None
             ),
-            duration=data.get("duration_seconds"),
+            duration=data.get("duration_seconds", data.get("duration", None)),
             album=album,
             id=data.get("videoId"),
         )
