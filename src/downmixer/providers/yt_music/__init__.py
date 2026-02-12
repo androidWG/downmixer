@@ -299,25 +299,28 @@ class YTMusicProvider(BaseProvider):
                 r["resultType"] == "song"
                 or r["resultType"] == "video"
                 and r["videoType"] == "MUSIC_VIDEO_TYPE_OMV"
-            ):
+            ) and ResourceType.SONG in accepted_types:
                 parsed_results.append(
                     SearchResult(
                         self.name, YTMusicSong.from_provider(r), original=compare_with
                     )
                 )
-            elif r["resultType"] == "album":
+            elif r["resultType"] == "album" and ResourceType.ALBUM in accepted_types:
                 parsed_results.append(
                     SearchResult(
                         self.name, YTMusicAlbum.from_provider(r), original=compare_with
                     )
                 )
-            elif r["resultType"] == "artist":
+            elif r["resultType"] == "artist" and ResourceType.ARTIST in accepted_types:
                 parsed_results.append(
                     SearchResult(
                         self.name, YTMusicArtist.from_provider(r), original=compare_with
                     )
                 )
-            elif r["resultType"] == "playlist":
+            elif (
+                r["resultType"] == "playlist"
+                and ResourceType.PLAYLIST in accepted_types
+            ):
                 parsed_results.append(
                     SearchResult(
                         self.name,
