@@ -282,7 +282,7 @@ class QobuzProvider(BaseProvider):
         Returns:
             True if the quality is available, False if restricted.
         """
-        if int(self.options["quality"]) != 5:
+        if self.options["quality"] != QobuzQuality.LOSSY_320KBPS:
             restrictions = song_info.get("restrictions")
             if isinstance(restrictions, list):
                 if any(
@@ -456,7 +456,7 @@ class QobuzProvider(BaseProvider):
             or None if the track is a demo or doesn't meet quality requirements.
         """
         song_id = song.id
-        parse = self._get_track_url(song_id, self.options["quality"])
+        parse = self._get_track_url(song_id, self.options["quality"].value)
 
         if "sample" in parse or not parse["sampling_rate"]:
             self.logger.info(f"Demo. Skipping")
@@ -470,7 +470,9 @@ class QobuzProvider(BaseProvider):
             )
             return None
 
-        is_mp3 = True if int(self.options["quality"]) == 5 else False
+        is_mp3 = (
+            True if self.options["quality"] == QobuzQuality.LOSSY_320KBPS else False
+        )
         extension = ".mp3" if is_mp3 else ".flac"
 
         try:
