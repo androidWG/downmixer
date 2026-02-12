@@ -123,7 +123,7 @@ def match(original_song: Song, result_song: Song) -> MatchResult:
     name_match = _match_simple(song_slug.name, result_slug.name)
     title_match = _match_simple(song_slug.title, result_slug.title)
     artists_matches, result_artists_matches = _match_artist_list(song_slug, result_slug)
-    if result_slug.album is not None:
+    if result_slug.album is not None and song_slug.album is not None:
         album_match = _match_simple(song_slug.album.name, result_slug.album.name)
     else:
         album_match = 50.0
@@ -190,6 +190,9 @@ def _match_length(len1: float, len2: float, ceiling: int = 120):
 
     See the [`utils.ease`](./utils/#downmixer.matching.utils.ease)
     """
+    if not len1 or not len2:
+        return 50.0
+
     x = downmixer.matching.utils.remap(abs(len1 - len2), 0, ceiling, 0, 1)
     y = downmixer.matching.utils.ease(x) * 100
     return max(min(100, round(y)), 0)
