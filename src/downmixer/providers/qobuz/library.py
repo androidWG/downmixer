@@ -12,6 +12,8 @@ __all__ = [
     "QobuzUser",
 ]
 
+from downmixer.utils import safe_get
+
 
 class QobuzArtist(Artist):
     """Represents an artist from Qobuz, converted to the internal model."""
@@ -114,9 +116,13 @@ class QobuzSong(Song):
         else:
             album = None
 
+        artist = data.get("performer", None)
+        if artist is None or artist == "":
+            artist = safe_get(data, "album", "artist")
+
         return Song(
             name=data.get("title"),
-            artists=[QobuzArtist.from_provider(data.get("performer"))],
+            artists=[QobuzArtist.from_provider(artist) if artist else None],
             album=(QobuzAlbum.from_provider(album) if album else None),
             duration=data.get("duration"),
             track_number=data.get("track_number"),
