@@ -32,7 +32,15 @@ class YTMusicArtist(Artist):
         Returns:
             An Artist instance with the artist's metadata.
         """
-        return Artist(name=data["artist"], id=data["browseId"])
+
+        try:
+            artist = Artist(name=data["artist"], id=data["browseId"])
+        except (
+            KeyError
+        ):  # the data can come from a song.artist field, or directly from fetch_artist.
+            # they have different structures
+            artist = Artist(name=data["name"], id=data["channelId"])
+        return artist
 
 
 class YTMusicAlbum(Album):
@@ -98,6 +106,7 @@ class YTMusicSong(Song):
             duration=data.get("duration_seconds", data.get("duration", None)),
             album=album,
             id=data.get("videoId"),
+            url=f"https://music.youtube.com/watch?v={data['videoId']}",
         )
 
 

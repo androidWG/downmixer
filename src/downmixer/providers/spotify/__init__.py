@@ -113,7 +113,7 @@ class SpotifyConnection(AuthenticatedConnection):
             return True
         except (SpotifyException, SpotifyOauthError, SpotifyStateError) as e:
             self.logger.error("Error while creating spotipy auth manager: %s", e)
-            raise e
+            raise
 
     def authenticate(self, **kwargs) -> bool:
         """Authenticate and create the Spotify client.
@@ -138,7 +138,7 @@ class SpotifyConnection(AuthenticatedConnection):
         except SpotifyException as e:
             # TODO: handle exceptions more specifically
             self.logger.error("Failed to initialize Spotify client: %s", e)
-            raise e
+            raise
 
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
         """Check if a URL is a valid Spotify resource URL for the given types.

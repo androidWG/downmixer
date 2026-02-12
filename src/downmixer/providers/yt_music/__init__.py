@@ -197,7 +197,9 @@ class YTMusicProvider(BaseProvider):
         """
         browse_id = self._get_browse_id(id)
         result = self.client.get_album(browse_id)
-        return YTMusicAlbum.from_provider(result)
+        return YTMusicAlbum.from_provider(
+            result, extra_data={"album_browse_id": browse_id}
+        )
 
     def fetch_artist(self, id: str) -> Artist:
         """Fetch artist metadata from YouTube Music.
@@ -380,15 +382,15 @@ class YTMusicProvider(BaseProvider):
             A LocalFile object with the downloaded file information.
         """
         self.logger.info(
-            f"Starting download for search result '{result.item.title}' with URL {result.download_url}"
+            f"Starting download for search result '{result.title}' with URL {result.url}"
         )
 
         # Set output path of YoutubeDL on the fly
         self.dl_client.params["outtmpl"]["default"] = (
             str(path.absolute()) + "/%(id)s.%(ext)s"
         )
-        url = result.download_url
-        metadata = self.connection.dl_client.extract_info(url=url, download=True)
+
+        metadata = self.connection.dl_client.extract_info(url=result.url, download=True)
         self.logger.info("Finished downloading")
 
         downloaded = metadata["requested_downloads"][0]
