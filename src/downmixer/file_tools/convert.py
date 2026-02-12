@@ -31,7 +31,7 @@ class Converter:
         self.container = container
         self.bitrate = bitrate
 
-    async def convert(self, delete_original: bool = True) -> LocalFile:
+    def convert(self) -> LocalFile:
         logger.info("Starting conversion")
 
         # TODO: Check if file already exists
@@ -67,9 +67,7 @@ class Converter:
             logger.error(f"ffmpeg error code {code}")
 
         logger.info("Running ffmpeg")
-        await ffmpeg.execute()
-        if delete_original:
-            os.remove(self.local_file.path)
+        ffmpeg.execute()
 
         logger.debug("Creating copy of download object")
         edited_download = copy.copy(self.local_file)
