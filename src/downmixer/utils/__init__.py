@@ -29,3 +29,19 @@ def merge_dicts_with_priority(dict1: dict, dict2: dict | None) -> dict:
                 new_dict[key] = value
 
     return new_dict
+
+
+def safe_get(dict, *args, default=None):
+    for arg in args:
+        try:
+            value = dict.get(arg)
+            next_args = args[1:]
+
+            if len(next_args) != 0:
+                return safe_get(value, *next_args)
+            else:
+                return value
+        except AttributeError:
+            continue
+
+    return default
