@@ -33,7 +33,7 @@ dependencies = [
     "yt-dlp",
     "python-ffmpeg",
     "mutagen",
-    "requests==2.32.4",
+    "requests>=2.33.0",
     "beautifulsoup4",
     "black>=24.3.0",
 ]
