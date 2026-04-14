@@ -150,9 +150,9 @@ class SpotifySong(Song):
         Returns:
             list[SpotifySong]: List of converted song instances.
         """
-        try:
+        if data[0].get("track"):
             return [cls.from_provider(x["track"], extra_data) for x in data]
-        except KeyError:
+        else:
             return [cls.from_provider(x, extra_data) for x in data]
 
 
