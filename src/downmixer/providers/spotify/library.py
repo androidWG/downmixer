@@ -152,7 +152,7 @@ class SpotifySong(Song):
         """
         try:
             return [cls.from_provider(x["track"], extra_data) for x in data]
-        except (KeyError, ValueError):
+        except KeyError:
             return [cls.from_provider(x, extra_data) for x in data]
 
 
