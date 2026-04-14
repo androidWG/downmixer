@@ -346,6 +346,7 @@ class SpotifyProvider(BaseProvider):
                     self.name, SpotifySong.from_provider(i), original=compare_with
                 )
                 for i in results["tracks"]["items"]
+                if i is not None
             ]
         if results.get("albums", None):
             parsed_results += [
@@ -353,6 +354,7 @@ class SpotifyProvider(BaseProvider):
                     self.name, SpotifyAlbum.from_provider(i), original=compare_with
                 )
                 for i in results["albums"]["items"]
+                if i is not None
             ]
         if results.get("playlists", None):
             parsed_results += [
@@ -360,6 +362,7 @@ class SpotifyProvider(BaseProvider):
                     self.name, SpotifyPlaylist.from_provider(i), original=compare_with
                 )
                 for i in results["playlists"]["items"]
+                if i is not None
             ]
         if results.get("artists", None):
             parsed_results += [
@@ -367,6 +370,7 @@ class SpotifyProvider(BaseProvider):
                     self.name, SpotifyArtist.from_provider(i), original=compare_with
                 )
                 for i in results["artists"]["items"]
+                if i is not None
             ]
 
         return parsed_results
