@@ -68,16 +68,15 @@ class QobuzAlbum(Album):
         Returns:
             QobuzAlbum: The converted album instance.
         """
+        artist_data = data.get("artist")
         return Album(
             id=data.get("id"),
             name=data.get("title"),
             track_count=data.get("tracks_count"),
             date=data.get("released_at"),
-            artists=[QobuzArtist.from_provider(data["artist"])],
+            artists=[QobuzArtist.from_provider(artist_data)] if artist_data else None,
             upc=data.get("upc"),
-            cover=data.get("image").get(
-                "large"
-            ),  # TODO: support albums without "large" images
+            cover=safe_get(data, "image", "large"),
         )
 
     @classmethod
