@@ -504,3 +504,77 @@ class TestSpotifyUser:
         result = SpotifyUser.from_provider(user_data)
         assert result.name is None
         assert result.id == "testuser123"
+
+
+class TestSpotifyArtistMissingFields:
+    """Tests for SpotifyArtist with missing or partial API data."""
+
+    def test_from_provider_minimal_data(self):
+        result = SpotifyArtist.from_provider({})
+        assert isinstance(result, Artist)
+        assert result.name is None
+        assert result.id is None
+        assert result.url is None
+
+    def test_from_provider_missing_external_urls(self):
+        data = {"name": "Artist", "uri": "spotify:artist:abc123"}
+        result = SpotifyArtist.from_provider(data)
+        assert result.url is None
+
+
+class TestSpotifyAlbumMissingFields:
+    """Tests for SpotifyAlbum with missing or partial API data."""
+
+    def test_from_provider_missing_artists(self):
+        data = {"name": "Album", "uri": "spotify:album:abc123", "images": [],
+                "external_urls": {"spotify": "https://open.spotify.com/album/abc123"}}
+        result = SpotifyAlbum.from_provider(data)
+        assert result.artists == []
+
+    def test_from_provider_no_images(self):
+        data = {"name": "Album", "uri": "spotify:album:abc123",
+                "artists": [], "external_urls": {"spotify": "https://open.spotify.com/album/abc123"}}
+        result = SpotifyAlbum.from_provider(data)
+        assert result.cover is None
+
+    def test_from_provider_minimal(self):
+        result = SpotifyAlbum.from_provider({})
+        assert isinstance(result, Album)
+        assert result.name is None
+        assert result.cover is None
+
+
+class TestSpotifySongMissingFields:
+    """Tests for SpotifySong with missing or partial API data."""
+
+    def test_from_provider_missing_duration(self):
+        data = {"name": "Song", "artists": [], "uri": "spotify:track:abc",
+                "external_urls": {"spotify": "https://open.spotify.com/track/abc"}}
+        result = SpotifySong.from_provider(data)
+        assert result.duration is None
+
+    def test_from_provider_missing_external_ids(self):
+        data = {"name": "Song", "artists": [], "uri": "spotify:track:abc",
+                "external_urls": {"spotify": "https://open.spotify.com/track/abc"},
+                "duration_ms": 200000, "track_number": 1}
+        result = SpotifySong.from_provider(data)
+        assert result.isrc is None
+
+    def test_from_provider_list_empty(self):
+        result = SpotifySong.from_provider_list([])
+        assert result == []
+
+
+class TestSpotifyUserMissingFields:
+    """Tests for SpotifyUser with missing or partial API data."""
+
+    def test_from_provider_missing_display_name(self):
+        data = {"id": "user123"}
+        result = SpotifyUser.from_provider(data)
+        assert result.name is None
+        assert result.id == "user123"
+
+    def test_from_provider_null_display_name(self):
+        data = {"id": "user123", "display_name": None}
+        result = SpotifyUser.from_provider(data)
+        assert result.name is None
