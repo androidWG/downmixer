@@ -113,7 +113,7 @@ class SpotifyConnection(AuthenticatedConnection):
             return True
         except (SpotifyException, SpotifyOauthError, SpotifyStateError) as e:
             self.logger.error("Error while creating spotipy auth manager: %s", e)
-            raise e
+            raise
 
     def authenticate(self, **kwargs) -> bool:
         """Authenticate and create the Spotify client.
@@ -138,7 +138,7 @@ class SpotifyConnection(AuthenticatedConnection):
         except SpotifyException as e:
             # TODO: handle exceptions more specifically
             self.logger.error("Failed to initialize Spotify client: %s", e)
-            raise e
+            raise
 
     def check_valid_url(self, url: str, type_filter: list[ResourceType] = None) -> bool:
         """Check if a URL is a valid Spotify resource URL for the given types.
@@ -346,6 +346,7 @@ class SpotifyProvider(BaseProvider):
                     self.name, SpotifySong.from_provider(i), original=compare_with
                 )
                 for i in results["tracks"]["items"]
+                if i is not None
             ]
         if results.get("albums", None):
             parsed_results += [
@@ -353,6 +354,7 @@ class SpotifyProvider(BaseProvider):
                     self.name, SpotifyAlbum.from_provider(i), original=compare_with
                 )
                 for i in results["albums"]["items"]
+                if i is not None
             ]
         if results.get("playlists", None):
             parsed_results += [
@@ -360,6 +362,7 @@ class SpotifyProvider(BaseProvider):
                     self.name, SpotifyPlaylist.from_provider(i), original=compare_with
                 )
                 for i in results["playlists"]["items"]
+                if i is not None
             ]
         if results.get("artists", None):
             parsed_results += [
@@ -367,6 +370,7 @@ class SpotifyProvider(BaseProvider):
                     self.name, SpotifyArtist.from_provider(i), original=compare_with
                 )
                 for i in results["artists"]["items"]
+                if i is not None
             ]
 
         return parsed_results

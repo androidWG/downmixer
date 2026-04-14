@@ -294,3 +294,85 @@ class TestYTMusicUser:
         assert result.name is None
         assert result.id is None
         assert result.handle is None
+
+
+class TestYTMusicArtistStructures:
+    """Tests for YTMusicArtist handling both API data shapes."""
+
+    def test_from_provider_song_structure(self):
+        """artist/browseId shape (from song.artists field)."""
+        data = {"artist": "Test Artist", "browseId": "UCxxxxxxxxxxxxxxxxx"}
+        result = YTMusicArtist.from_provider(data)
+        assert result.name == "Test Artist"
+        assert result.id == "UCxxxxxxxxxxxxxxxxx"
+
+    def test_from_provider_artist_structure(self):
+        """name/channelId shape (from fetch_artist response)."""
+        data = {"name": "Test Artist", "channelId": "UCxxxxxxxxxxxxxxxxx"}
+        result = YTMusicArtist.from_provider(data)
+        assert result.name == "Test Artist"
+        assert result.id == "UCxxxxxxxxxxxxxxxxx"
+
+    def test_from_provider_partial_song_structure_no_browse_id(self):
+        """Has artist key but missing browseId — old code falls to wrong branch."""
+        data = {"artist": "Test Artist"}
+        result = YTMusicArtist.from_provider(data)
+        assert result.name == "Test Artist"
+        assert result.id is None
+
+
+class TestYTMusicAlbumMissingFields:
+    """Tests for YTMusicAlbum with missing or partial API data."""
+
+    def test_from_provider_no_browse_id_no_extra_data(self):
+        data = {"title": "Album", "year": "2024"}
+        result = YTMusicAlbum.from_provider(data, extra_data=None)
+        assert result.id is None
+
+    def test_from_provider_no_browse_id_with_extra_data(self):
+        data = {"title": "Album", "year": "2024"}
+        extra = {"album_browse_id": "MPRE123"}
+        result = YTMusicAlbum.from_provider(data, extra_data=extra)
+        assert result.id == "MPRE123"
+
+    def test_from_provider_missing_title(self):
+        data = {"browseId": "MPRE123"}
+        result = YTMusicAlbum.from_provider(data)
+        assert result.name is None
+
+    def test_from_provider_artists_partial_data(self):
+        data = {"browseId": "MPRE123", "title": "Album",
+                "artists": [{"name": "Artist"}]}
+        result = YTMusicAlbum.from_provider(data)
+        assert result.artists[0].name == "Artist"
+        assert result.artists[0].id is None
+
+
+class TestYTMusicSongMissingFields:
+    """Tests for YTMusicSong with missing or partial API data."""
+
+    def test_from_provider_missing_video_id(self):
+        data = {"title": "Song", "artists": []}
+        result = YTMusicSong.from_provider(data)
+        assert result.id is None
+        assert result.url is None
+
+    def test_from_provider_album_dict_missing_keys(self):
+        data = {"title": "Song", "album": {"name": "Album"}}
+        result = YTMusicSong.from_provider(data)
+        assert result.album.name == "Album"
+        assert result.album.id is None
+
+
+class TestYTMusicPlaylistMissingFields:
+    """Tests for YTMusicPlaylist with missing or partial API data."""
+
+    def test_from_provider_missing_author(self):
+        data = {"title": "Playlist", "browseId": "PL123"}
+        result = YTMusicPlaylist.from_provider(data)
+        assert result.owner is None
+
+    def test_from_provider_null_author(self):
+        data = {"title": "Playlist", "browseId": "PL123", "author": None}
+        result = YTMusicPlaylist.from_provider(data)
+        assert result.owner is None

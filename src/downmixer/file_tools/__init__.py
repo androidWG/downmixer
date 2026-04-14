@@ -12,6 +12,7 @@ class Codec(Enum):
     VORBIS = "vorbis"
     AAC_HE = "mp4a.40.5"
     AAC_LC = "mp4a.40.2"
+    PCM = "pcm"
 
 
 class Container(Enum):

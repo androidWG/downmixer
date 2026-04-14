@@ -193,6 +193,21 @@ class TestQobuzAlbum:
         assert len(result) == 1
         assert result[0].name == "Test Album"
 
+    def test_from_provider_missing_artist(self):
+        data = {"id": 1, "title": "Album", "image": {"large": "https://example.com/cover.jpg"}}
+        result = QobuzAlbum.from_provider(data)
+        assert result.artists is None
+
+    def test_from_provider_null_image(self):
+        data = {"id": 1, "title": "Album", "artist": {"id": 99, "name": "Artist"}, "image": None}
+        result = QobuzAlbum.from_provider(data)
+        assert result.cover is None
+
+    def test_from_provider_missing_image(self):
+        data = {"id": 1, "title": "Album", "artist": {"id": 99, "name": "Artist"}}
+        result = QobuzAlbum.from_provider(data)
+        assert result.cover is None
+
 
 class TestQobuzSong:
     """Tests for QobuzSong adapter class."""

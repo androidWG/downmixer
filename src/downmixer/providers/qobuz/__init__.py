@@ -107,7 +107,7 @@ class QobuzConnection(AuthenticatedConnection):
                 if 400 <= e.response.status_code < 500:
                     pass
                 else:
-                    raise e
+                    raise
 
         resource_types = self._get_all_resource_types(value)
         if resource_types is None:
@@ -156,7 +156,7 @@ class QobuzConnection(AuthenticatedConnection):
                 if 400 <= e.response.status_code < 500:
                     continue
                 else:
-                    raise e
+                    raise
 
         if len(results) >= 1:
             return results

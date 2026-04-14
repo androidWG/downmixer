@@ -32,7 +32,10 @@ class YTMusicArtist(Artist):
         Returns:
             An Artist instance with the artist's metadata.
         """
-        return Artist(name=data["artist"], id=data["browseId"])
+
+        if "artist" in data:
+            return Artist(name=data.get("artist"), id=data.get("browseId"))
+        return Artist(name=data.get("name"), id=data.get("channelId"))
 
 
 class YTMusicAlbum(Album):
@@ -49,18 +52,14 @@ class YTMusicAlbum(Album):
         Returns:
             An Album instance with the album's metadata.
         """
-        if data.get("browseId"):
-            id = data["browseId"]
-        else:
-            id = extra_data["album_browse_id"]
-
+        id = data.get("browseId") or (extra_data.get("album_browse_id") if extra_data else None)
         return Album(
-            name=data["title"],
+            name=data.get("title"),
             id=id,
             date=data.get("year"),
             artists=(
-                [Artist(name=a["name"], id=a["id"]) for a in data["artists"]]
-                if data.get("artists") and len(data["artists"]) > 0
+                [Artist(name=a.get("name"), id=a.get("id")) for a in data["artists"]]
+                if data.get("artists")
                 else None
             ),
         )
@@ -82,22 +81,24 @@ class YTMusicSong(Song):
         """
         extracted_album = data.get("album")
         if type(extracted_album) is dict:
-            album = Album(name=extracted_album["name"], id=extracted_album["id"])
-        elif extra_data and "album" in extra_data.keys():
+            album = Album(name=extracted_album.get("name"), id=extracted_album.get("id"))
+        elif extra_data and "album" in extra_data:
             album = YTMusicAlbum.from_provider(extra_data["album"], extra_data)
         else:
             album = None
 
+        video_id = data.get("videoId")
         return Song(
             name=data.get("title"),
             artists=(
-                [Artist(name=a["name"], id=a["id"]) for a in data["artists"]]
-                if data.get("artists") and len(data["artists"]) > 0
+                [Artist(name=a.get("name"), id=a.get("id")) for a in data["artists"]]
+                if data.get("artists")
                 else None
             ),
-            duration=data.get("duration_seconds", data.get("duration", None)),
+            duration=data.get("duration_seconds", data.get("duration")),
             album=album,
-            id=data.get("videoId"),
+            id=video_id,
+            url=f"https://music.youtube.com/watch?v={video_id}" if video_id else None,
         )
 
 
@@ -118,7 +119,7 @@ class YTMusicPlaylist(Playlist):
         return Playlist(
             name=data.get("title"),
             id=data.get("browseId", data.get("id")),
-            owner=User(name=data["author"]) if data["author"] else None,
+            owner=User(name=data.get("author")) if data.get("author") else None,
             description=data.get("description"),
             tracks=(
                 [YTMusicSong.from_provider(x) for x in data["tracks"]]
