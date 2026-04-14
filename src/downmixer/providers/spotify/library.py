@@ -71,7 +71,7 @@ class SpotifyAlbum(Album):
             SpotifyAlbum: The converted album instance.
         """
         return Album(
-            available_markets=data["available_markets"],
+            available_markets=data.get("available_markets"),
             name=data["name"],
             artists=SpotifyArtist.from_provider_list(data["artists"]),
             date=data["release_date"],
@@ -118,7 +118,7 @@ class SpotifySong(Song):
             album = None
 
         return Song(
-            available_markets=data["available_markets"],
+            available_markets=data.get("available_markets"),
             name=data["name"],
             artists=SpotifyArtist.from_provider_list(data["artists"]),
             album=(SpotifyAlbum.from_provider(album) if album else None),
