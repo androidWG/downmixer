@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import List, Optional, Protocol, runtime_checkable
 
 from downmixer.types.library import Album, Artist, Playlist, ResourceType, Song, User
-from downmixer.types.processing import LocalFile
 from downmixer.types.search import SearchResult
 
 
@@ -138,7 +137,7 @@ class SupportsAudioDownload(Protocol):
     @abstractmethod
     def fetch_audio(
         self, song: SearchResult[Song] | str, path: Path
-    ) -> Optional[LocalFile]:
+    ) -> Optional:
         """Download the audio file for a song to the specified path.
 
         Args:
