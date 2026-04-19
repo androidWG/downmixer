@@ -25,14 +25,9 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "pytube",
     "rapidfuzz",
     "ytmusicapi",
     "python-slugify",
-    "spotipy>=2.25.2",
-    "yt-dlp",
-    "python-ffmpeg",
-    "mutagen",
     "requests>=2.33.0",
     "beautifulsoup4",
     "black>=24.3.0",
