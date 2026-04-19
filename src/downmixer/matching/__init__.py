@@ -2,7 +2,11 @@
 comparison with the [RapidFuzz package](https://github.com/maxbachmann/RapidFuzz).
 
 Matching is done individually on song name, title, primary artist, other artists, album name, and length - artist matches are
-calculated down to a single score value (scores go from 0 to 100). Therefore, the sum can be a range of 0 to 500.
+calculated down to a single score value (scores go from 0 to 100). If the fields in one of the Song objects being compared are null,
+the corresponding match score will also be null.
+
+The sum (i.e. total match score) is scaled based on how many match scores are null, so that it always falls on a range of
+0 to 100.
 """
 
 from __future__ import annotations
@@ -12,6 +16,7 @@ from enum import Enum
 from typing import Optional, Tuple
 
 from rapidfuzz import fuzz
+from typing_extensions import deprecated
 
 import downmixer.matching.utils
 from downmixer.types.library import Artist, Song
@@ -19,15 +24,15 @@ from downmixer.types.library import Artist, Song
 
 class MatchQuality(Enum):
     """Thresholds to consider when getting the quality of a match. Values are based on the sum of all matches - if
-    all are perfect, equals to 500."""
+    all are perfect, equals to 100."""
 
-    PERFECT = 500
+    PERFECT = 100
     """Both songs are exactly the same."""
-    GREAT = 475
+    GREAT = 90
     """Extremely likely songs are the same. Different platforms usually have small discrepancies in the matching value."""
-    GOOD = 400
+    GOOD = 80
     """Likely a different version of the same song, like a live version for example."""
-    MEDIOCRE = 300
+    MEDIOCRE = 60
     """Probably a cover from another artist or something else from the same artist."""
     BAD = 0
     """Not the same song."""
@@ -48,12 +53,12 @@ class MatchResult:
     """
 
     method: str
-    name_match: float
-    title_match: float
-    artists_match: list[Tuple[Artist, float]]
-    result_artists_matches: list[Tuple[Artist, float]]
-    album_match: float
-    length_match: float
+    name_match: float | None
+    title_match: float | None
+    artists_match: list[Tuple[Artist, float]] | None
+    result_artists_matches: list[Tuple[Artist, float]] | None
+    album_match: float | None
+    length_match: float | None
 
     @property
     def quality(self) -> MatchQuality:
@@ -68,8 +73,11 @@ class MatchResult:
         return result
 
     @property
-    def artists_match_avg(self) -> float:
+    def artists_match_avg(self) -> float | None:
         """Averages the match score of the list of artists. Returns zero if list is empty."""
+        if self.artists_match is None or self.result_artists_matches is None:
+            return None
+
         match_values = [x[1] for x in self.artists_match]
         result_match_values = [x[1] for x in self.result_artists_matches]
         if len(match_values) == 0 and len(result_match_values) == 0:
@@ -81,15 +89,27 @@ class MatchResult:
 
     @property
     def sum(self) -> float:
-        """Sums all matches (uses average artist match value). Maximum value is 400."""
-        return (
-            self.name_match
-            + self.title_match
-            + self.artists_match_avg
-            + self.album_match
-            + self.length_match
+        """Sums all matches (uses average artist match value). Result will be scaled to fall under 0 to 100."""
+        values = (
+            self.name_match,
+            self.title_match,
+            self.artists_match_avg,
+            self.album_match,
+            self.length_match,
         )
 
+        total = 0
+        counter = 0
+        for v in values:
+            if v is not None:
+                total += v
+                counter += 1
+
+        return total / counter
+
+    @deprecated(
+        "all_above_threshold is not supported anymore and will be removed in a future version"
+    )
     def all_above_threshold(self, threshold: float) -> bool:
         """Checks if all the scores are above the threshold value given.
 
@@ -123,10 +143,10 @@ def match(original_song: Song, result_song: Song) -> MatchResult:
     name_match = _match_simple(song_slug.name, result_slug.name)
     title_match = _match_simple(song_slug.title, result_slug.title)
     artists_matches, result_artists_matches = _match_artist_list(song_slug, result_slug)
-    if result_slug.album is not None:
+    if result_slug.album is not None and song_slug.album is not None:
         album_match = _match_simple(song_slug.album.name, result_slug.album.name)
     else:
-        album_match = 50.0
+        album_match = None
     length_match = _match_length(original_song.duration, result_song.duration)
 
     return MatchResult(
@@ -184,12 +204,15 @@ def _match_artist_list(
     return artist_matches, result_artist_matches
 
 
-def _match_length(len1: float, len2: float, ceiling: int = 120):
+def _match_length(len1: float | None, len2: float | None, ceiling: int = 120):
     """Calculates the difference between `len1` and `len2` using an equation and
     returns the y value of this graph. The `ceiling` parameter defines the scale of the x-axis.
 
     See the [`utils.ease`](./utils/#downmixer.matching.utils.ease)
     """
+    if len1 is None or len2 is None:
+        return 50.0
+
     x = downmixer.matching.utils.remap(abs(len1 - len2), 0, ceiling, 0, 1)
     y = downmixer.matching.utils.ease(x) * 100
     return max(min(100, round(y)), 0)

@@ -14,18 +14,6 @@ from downmixer.matching.utils import ease, remap
 from downmixer.types.library import Album, Artist, Song
 
 
-class TestMatchQuality:
-    """Tests for MatchQuality enum values."""
-
-    def test_quality_values(self):
-        """Test that MatchQuality enum has expected values."""
-        assert MatchQuality.PERFECT.value == 500
-        assert MatchQuality.GREAT.value == 475
-        assert MatchQuality.GOOD.value == 400
-        assert MatchQuality.MEDIOCRE.value == 300
-        assert MatchQuality.BAD.value == 0
-
-
 class TestMatchResult:
     """Tests for the MatchResult dataclass."""
 
@@ -47,12 +35,12 @@ class TestMatchResult:
         """Create a mediocre match result."""
         return MatchResult(
             method="QRatio",
-            name_match=60.0,
-            title_match=60.0,
-            artists_match=[(sample_artist, 60.0)],
-            result_artists_matches=[(sample_artist, 60.0)],
-            album_match=60.0,
-            length_match=60.0,
+            name_match=70.0,
+            title_match=70.0,
+            artists_match=[(sample_artist, 70.0)],
+            result_artists_matches=[(sample_artist, 70.0)],
+            album_match=70.0,
+            length_match=70.0,
         )
 
     @pytest.fixture
@@ -70,12 +58,11 @@ class TestMatchResult:
 
     def test_sum_calculation(self, perfect_match_result: MatchResult):
         """Test that sum correctly adds all match scores."""
-        assert perfect_match_result.sum == 500.0
+        assert perfect_match_result.sum == 100
 
     def test_sum_with_mediocre_values(self, mediocre_match_result: MatchResult):
         """Test sum with mediocre match values."""
-        # 60 + 60 + 60 (artist avg) + 60 + 60 = 300
-        assert mediocre_match_result.sum == 300.0
+        assert mediocre_match_result.sum == 70.0
 
     def test_artists_match_avg_calculation(self, sample_artist: Artist):
         """Test average calculation for artist matches."""
@@ -119,7 +106,7 @@ class TestMatchResult:
             album_match=98.0,
             length_match=98.0,
         )
-        # Sum = 490, which is >= 475 but < 500
+        # Sum should be 98 - (98*5)/5
         assert result.quality == MatchQuality.GREAT
 
     def test_quality_good(self, sample_artist: Artist):
@@ -133,26 +120,18 @@ class TestMatchResult:
             album_match=85.0,
             length_match=85.0,
         )
-        # Sum = 425, which is >= 400 but < 475
+        # Sum should be 85 - (85*5)/5
         assert result.quality == MatchQuality.GOOD
 
     def test_quality_mediocre(self, mediocre_match_result: MatchResult):
         """Test that a mediocre sum returns MEDIOCRE quality."""
-        # Sum = 300, which is >= 300 but < 400
+        # Sum = 70, which is >= 60 but < 80
         assert mediocre_match_result.quality == MatchQuality.MEDIOCRE
 
     def test_quality_bad(self, bad_match_result: MatchResult):
         """Test that a low sum returns BAD quality."""
-        # Sum = 100, which is < 300
+        # Sum = 20, which is < 60
         assert bad_match_result.quality == MatchQuality.BAD
-
-    def test_all_above_threshold_true(self, perfect_match_result: MatchResult):
-        """Test all_above_threshold returns True when all scores are above threshold."""
-        assert perfect_match_result.all_above_threshold(90.0) is True
-
-    def test_all_above_threshold_false(self, mediocre_match_result: MatchResult):
-        """Test all_above_threshold returns False when some scores are below threshold."""
-        assert mediocre_match_result.all_above_threshold(70.0) is False
 
 
 class TestMatchSimple:
@@ -305,8 +284,8 @@ class TestMatch:
         )
         result = match(song1, song2)
 
-        # When album is None, album_match defaults to 50.0
-        assert result.album_match == 50.0
+        # When a match score is None, it should be disconsidered in the total score.
+        assert result.quality == MatchQuality.PERFECT
 
 
 class TestRemap:

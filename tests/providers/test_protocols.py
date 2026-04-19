@@ -1,13 +1,11 @@
-"""Unit types for the downmixer.providers.protocols module."""
+"""Unit tests for the downmixer.providers.protocols module."""
 
 from typing import Protocol
 
 import pytest
 
 from downmixer.providers.protocols import (
-    SupportsAudioDownload,
     SupportsLibrary,
-    SupportsLyrics,
     SupportsMetadata,
 )
 from downmixer.types.exceptions import IncompleteSupportWarning, UnsupportedException
@@ -106,39 +104,6 @@ class TestSupportsMetadata:
         assert not isinstance(provider, SupportsMetadata)
 
 
-class TestSupportsAudioDownload:
-    """Tests for the SupportsAudioDownload protocol."""
-
-    def test_is_runtime_checkable(self):
-        """Test that SupportsAudioDownload is runtime checkable."""
-        assert hasattr(SupportsAudioDownload, "__protocol_attrs__") or hasattr(
-            SupportsAudioDownload, "_is_runtime_protocol"
-        )
-
-    def test_is_protocol_subclass(self):
-        """Test that SupportsAudioDownload is a Protocol."""
-        assert issubclass(SupportsAudioDownload, Protocol)
-
-    def test_required_methods_exist(self):
-        """Test that SupportsAudioDownload defines required methods."""
-        required_methods = ["is_downloadable", "fetch_audio"]
-        for method in required_methods:
-            assert hasattr(SupportsAudioDownload, method)
-
-    def test_isinstance_check_with_compliant_class(self):
-        """Test isinstance check with a class that implements the protocol."""
-
-        class MockAudioProvider:
-            def is_downloadable(self, song):
-                return True
-
-            def fetch_audio(self, song, path):
-                return None
-
-        provider = MockAudioProvider()
-        assert isinstance(provider, SupportsAudioDownload)
-
-
 class TestSupportsLibrary:
     """Tests for the SupportsLibrary protocol."""
 
@@ -181,36 +146,3 @@ class TestSupportsLibrary:
 
         provider = MockLibraryProvider()
         assert isinstance(provider, SupportsLibrary)
-
-
-class TestSupportsLyrics:
-    """Tests for the SupportsLyrics protocol."""
-
-    def test_is_runtime_checkable(self):
-        """Test that SupportsLyrics is runtime checkable."""
-        assert hasattr(SupportsLyrics, "__protocol_attrs__") or hasattr(
-            SupportsLyrics, "_is_runtime_protocol"
-        )
-
-    def test_is_protocol_subclass(self):
-        """Test that SupportsLyrics is a Protocol."""
-        assert issubclass(SupportsLyrics, Protocol)
-
-    def test_required_methods_exist(self):
-        """Test that SupportsLyrics defines required methods."""
-        required_methods = ["fetch_lyrics", "list_supported_languages"]
-        for method in required_methods:
-            assert hasattr(SupportsLyrics, method)
-
-    def test_isinstance_check_with_compliant_class(self):
-        """Test isinstance check with a class that implements the protocol."""
-
-        class MockLyricsProvider:
-            def fetch_lyrics(self, song):
-                return "Lyrics here"
-
-            def list_supported_languages(self):
-                return ["en", "es"]
-
-        provider = MockLyricsProvider()
-        assert isinstance(provider, SupportsLyrics)

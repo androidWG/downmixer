@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import Enum, auto
-from typing import Any, Optional
+from typing import Any, ClassVar, Optional
 
 from slugify import slugify
 
@@ -26,7 +26,7 @@ class AlbumType(Enum):
     ALBUM = auto()
     """A full-length album release."""
     SINGLE = auto()
-    """A single track or EP release."""
+    """A single release. Usually one track, but some releases also contains more tracks for instrumental versions, remixes, etc."""
     COMPILATION = auto()
     """A compilation or "greatest hits" collection."""
 
@@ -43,6 +43,7 @@ class ResourceType(Enum):
     UNKNOWN = auto()
 
 
+@dataclass
 class BaseLibraryItem:
     """Base class for all library item types.
 
@@ -51,7 +52,7 @@ class BaseLibraryItem:
     override `from_provider()` in their provider-specific adapter classes.
     """
 
-    _resource_type: ResourceType
+    _resource_type: ClassVar[ResourceType]
 
     @classmethod
     def get_resource_type(cls) -> ResourceType:
@@ -83,6 +84,27 @@ class BaseLibraryItem:
             A list with instances of this class.
         """
         return [cls.from_provider(x, extra_data) for x in data]
+
+    def to_dict(self) -> dict:
+        """Returns this class as a dict. Useful for serialization.
+        Uses the native Python `dataclass.asdict()` function.
+
+        Returns:
+            dict: Dictionary with a deep copy of the object.
+        """
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "BaseLibraryItem":
+        """Returns an instance of this class with parameters from the given dictionary.
+
+        Args:
+            data: Dictionary containing all the parameters of this object and their values.
+
+        Returns:
+            An instance of this class.
+        """
+        return cls(**data)
 
 
 @dataclass
@@ -129,34 +151,6 @@ class Artist(BaseLibraryItem):
             url=self.url,
         )
 
-    @classmethod
-    def from_dict(cls, d: dict) -> "Artist":
-        """Create an Artist instance from a dictionary.
-
-        Args:
-            d: Dictionary with artist information.
-
-        Returns:
-            Artist instance populated from the dict.
-        """
-        return Artist(
-            name=d.get("name"),
-            images=d.get("images"),
-            genres=d.get("genres"),
-            id=d.get("id"),
-            url=d.get("url"),
-        )
-
-    def to_dict(self) -> dict:
-        """Convert the Artist instance to a dictionary."""
-        return {
-            "name": self.name,
-            "images": self.images,
-            "genres": self.genres,
-            "id": self.id,
-            "url": self.url,
-        }
-
     def __hash__(self):
         if self.id:
             return hash(self.id)
@@ -177,6 +171,7 @@ class Album(BaseLibraryItem):
     available_markets: Optional[list[str]] = None
     artists: Optional[list[Artist]] = None
     date: Optional[str] = None
+    tracks: Optional[list["Song"]] = None
     track_count: Optional[int] = None
     cover: Optional[str] = None
     upc: Optional[str] = None
@@ -203,44 +198,6 @@ class Album(BaseLibraryItem):
     def all_artists(self) -> str:
         """str: All artists' names, separated by a comma."""
         return ", ".join(x.name for x in self.artists)
-
-    @classmethod
-    def from_dict(cls, d: dict) -> "Album":
-        """Create an Album instance from a dictionary.
-
-        Args:
-            d: Dictionary with album information.
-
-        Returns:
-            Album instance populated from the dict.
-        """
-        return Album(
-            name=d.get("name"),
-            available_markets=d.get("available_markets"),
-            artists=(
-                [Artist(**a) for a in d.get("artists", [])] if d.get("artists") else []
-            ),
-            date=d.get("date"),
-            track_count=d.get("track_count"),
-            cover=d.get("cover"),
-            id=d.get("id"),
-            url=d.get("url"),
-        )
-
-    def to_dict(self) -> dict:
-        """Convert the Album instance to a dictionary."""
-        return {
-            "name": self.name,
-            "available_markets": self.available_markets,
-            "artists": (
-                [artist.to_dict() for artist in self.artists] if self.artists else None
-            ),
-            "date": self.date,
-            "track_count": self.track_count,
-            "cover": self.cover,
-            "id": self.id,
-            "url": self.url,
-        }
 
     def slug(self) -> "Album":
         """Returns self with sluggified text attributes."""
@@ -309,73 +266,6 @@ class Song(BaseLibraryItem):
         """str: All artists' names, separated by a comma."""
         return ", ".join(x.name for x in self.artists)
 
-    @classmethod
-    def from_dict(cls, d: dict) -> "Song":
-        """Create a Song instance from a dictionary.
-
-        Args:
-            d: Dictionary with song information.
-
-        Returns:
-            Song instance populated from the dict.
-        """
-        return Song(
-            name=d.get("name"),
-            artists=(
-                [Artist.from_dict(a) for a in d.get("artists", [])]
-                if d.get("artists")
-                else []
-            ),
-            duration=d.get("duration", 0),
-            album=Album.from_dict(d.get("album")) if d.get("album") else None,
-            available_markets=d.get("available_markets"),
-            date=d.get("date"),
-            track_number=d.get("track_number"),
-            isrc=d.get("isrc"),
-            lyrics=d.get("lyrics"),
-            id=d.get("id"),
-            url=d.get("url"),
-            cover=d.get("cover"),
-        )
-
-    def to_dict(self, minimal: bool = False) -> dict:
-        """Convert the Song instance to a dictionary.
-
-        Args:
-            minimal: Provide only the most essential information about the song.
-        """
-        if minimal:
-            return {
-                "name": self.name,
-                "artists": (
-                    [artist.to_dict() for artist in self.artists]
-                    if self.artists
-                    else None
-                ),
-                "album": self.album.to_dict() if self.album else None,
-                "isrc": self.isrc,
-                "id": self.id,
-            }
-        else:
-            return {
-                "name": self.name,
-                "artists": (
-                    [artist.to_dict() for artist in self.artists]
-                    if self.artists
-                    else None
-                ),
-                "duration": self.duration,
-                "album": self.album.to_dict() if self.album else None,
-                "available_markets": self.available_markets,
-                "date": self.date,
-                "track_number": self.track_number,
-                "isrc": self.isrc,
-                "lyrics": self.lyrics,
-                "id": self.id,
-                "url": self.url,
-                "cover": self.cover,
-            }
-
     def __hash__(self):
         if self.id:
             return hash(self.id)
@@ -396,12 +286,15 @@ class Playlist(BaseLibraryItem):
     description: Optional[str] = None
     tracks: Optional[list[Song]] = None
     images: Optional[list[dict]] = None
+    fingerprint: Optional[str] = None
     id: Optional[str] = None
     url: Optional[str] = None
     owner: Optional[User] = None
 
     def __hash__(self):
-        if self.id:
+        if self.id and self.fingerprint:
+            return hash(self.id + self.fingerprint)
+        elif self.id:
             return hash(self.id)
         else:
             return hash(self.title)

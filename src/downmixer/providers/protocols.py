@@ -2,18 +2,18 @@
 
 This module defines Protocol classes that represent different capabilities a music
 provider can implement. Providers can implement one or more of these protocols to
-indicate what features they support (metadata fetching, audio downloading, library
-access, or lyrics retrieval).
+indicate what features they support (metadata fetching or library access).
+
+Audio download and lyrics protocols live in the consuming application (e.g. ripper),
+as they depend on application-level types like LocalFile.
 """
 
 from __future__ import annotations
 
 from abc import abstractmethod
-from pathlib import Path
-from typing import List, Optional, Protocol, runtime_checkable
+from typing import List, Protocol, runtime_checkable
 
 from downmixer.types.library import Album, Artist, Playlist, ResourceType, Song, User
-from downmixer.types.processing import LocalFile
 from downmixer.types.search import SearchResult
 
 
@@ -26,7 +26,10 @@ class SupportsMetadata(Protocol):
     """
 
     def search(
-        self, query: str, accepted_types: list[ResourceType] = None
+        self,
+        query: str,
+        accepted_types: list[ResourceType] = None,
+        compare_with: Song = None,
     ) -> List[SearchResult]:
         """Search for music resources matching the given query.
 
@@ -34,6 +37,7 @@ class SupportsMetadata(Protocol):
             query: The search query string.
             accepted_types: Optional list of resource types to filter results.
                 If None, all resource types are included.
+            compare_with: Optional Song object to match and sort results from.
 
         Returns:
             A list of SearchResult objects matching the query.
@@ -113,42 +117,6 @@ class SupportsMetadata(Protocol):
 
 
 @runtime_checkable
-class SupportsAudioDownload(Protocol):
-    """Protocol for providers that can download audio files.
-
-    Implement this protocol to enable downloading song audio from a provider.
-    """
-
-    @abstractmethod
-    def is_downloadable(self, song: Song) -> bool:
-        """Check if a song can be downloaded from this provider.
-
-        Args:
-            song: The song to check for downloadability.
-
-        Returns:
-            True if the song can be downloaded, False otherwise.
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def fetch_audio(
-        self, song: SearchResult[Song] | str, path: Path
-    ) -> Optional[LocalFile]:
-        """Download the audio file for a song to the specified path.
-
-        Args:
-            song: A SearchResult containing a Song, or a song ID string.
-            path: The folder (not filename) in which the file will be downloaded.
-
-        Returns:
-            A LocalFile object with the downloaded file information, or None if
-            the download failed.
-        """
-        raise NotImplementedError
-
-
-@runtime_checkable
 class SupportsLibrary(Protocol):
     """Protocol for providers that can access a user's music library.
 
@@ -190,34 +158,5 @@ class SupportsLibrary(Protocol):
 
         Returns:
             User's followed artists as a list of artist names.
-        """
-        raise NotImplementedError
-
-
-@runtime_checkable
-class SupportsLyrics(Protocol):
-    """Protocol for providers that can fetch song lyrics.
-
-    Implement this protocol to enable retrieving lyrics for songs from a provider.
-    """
-
-    @abstractmethod
-    def fetch_lyrics(self, song: Song | str) -> str:
-        """Fetch lyrics for a given song. Should return a string with lines separated by a `\n` (newline).
-
-        Args:
-            song: A Song object or a song ID string.
-
-        Returns:
-            The lyrics text for the song.
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def list_supported_languages(self) -> list[str]:
-        """List all supported languages for lyrics.
-
-        Returns:
-            A list of language codes supported by this provider.
         """
         raise NotImplementedError

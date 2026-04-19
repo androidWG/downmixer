@@ -1,4 +1,4 @@
-"""Unit types for the downmixer.providers module (discovery and base classes)."""
+"""Unit tests for the downmixer.providers module (base classes and protocols)."""
 
 from typing import Protocol
 from unittest.mock import MagicMock
@@ -7,16 +7,11 @@ import pytest
 
 from downmixer.providers import (
     BaseProvider,
-    ProviderInformation,
-    get_all_providers_info,
     list_protocols,
-    list_providers,
 )
 from downmixer.providers.connections import Connection
 from downmixer.providers.protocols import (
-    SupportsAudioDownload,
     SupportsLibrary,
-    SupportsLyrics,
     SupportsMetadata,
 )
 from downmixer.types.library import ResourceType
@@ -141,34 +136,6 @@ class TestBaseProvider:
         assert provider.options["custom"] == "value"
 
 
-class TestListProviders:
-    """Tests for the list_providers() function."""
-
-    def test_returns_list(self):
-        """Test that list_providers returns a list."""
-        result = list_providers()
-        assert isinstance(result, list)
-
-    def test_returns_provider_classes(self):
-        """Test that list_providers returns BaseProvider subclasses."""
-        result = list_providers()
-        for provider_cls in result:
-            # Each item should be a class (type)
-            assert isinstance(provider_cls, type)
-
-    def test_discovers_spotify_provider(self):
-        """Test that Spotify provider is discovered."""
-        result = list_providers()
-        provider_names = [p._name for p in result]
-        assert "spotify" in provider_names
-
-    def test_discovers_multiple_providers(self):
-        """Test that multiple providers are discovered."""
-        result = list_providers()
-        # At least Spotify, YTMusic, and Qobuz should be present
-        assert len(result) >= 3
-
-
 class TestListProtocols:
     """Tests for the list_protocols() function."""
 
@@ -194,72 +161,12 @@ class TestListProtocols:
         result = list_protocols()
         assert SupportsMetadata in result
 
-    def test_includes_supports_audio_download(self):
-        """Test that SupportsAudioDownload is included."""
-        result = list_protocols()
-        assert SupportsAudioDownload in result
-
     def test_includes_supports_library(self):
         """Test that SupportsLibrary is included."""
         result = list_protocols()
         assert SupportsLibrary in result
 
-    def test_includes_supports_lyrics(self):
-        """Test that SupportsLyrics is included."""
-        result = list_protocols()
-        assert SupportsLyrics in result
-
     def test_returns_expected_count(self):
         """Test that the expected number of protocols is returned."""
         result = list_protocols()
-        # We have 4 protocols defined
-        assert len(result) == 4
-
-
-class TestGetAllProvidersInfo:
-    """Tests for the get_all_providers_info() function."""
-
-    def test_returns_list(self):
-        """Test that get_all_providers_info returns a list."""
-        result = get_all_providers_info()
-        assert isinstance(result, list)
-
-    def test_list_contains_provider_information(self):
-        """Test that list contains ProviderInformation instances."""
-        result = get_all_providers_info()
-        for item in result:
-            assert isinstance(item, ProviderInformation)
-
-    def test_provider_info_has_class_name(self):
-        """Test that ProviderInformation has class_name attribute."""
-        result = get_all_providers_info()
-        for info in result:
-            assert isinstance(info.class_name, str)
-            assert len(info.class_name) > 0
-
-    def test_provider_info_has_class_ref(self):
-        """Test that ProviderInformation has class_ref attribute."""
-        result = get_all_providers_info()
-        for info in result:
-            assert isinstance(info.class_ref, type)
-
-    def test_provider_info_has_protocols_list(self):
-        """Test that ProviderInformation has protocols list."""
-        result = get_all_providers_info()
-        for info in result:
-            assert isinstance(info.protocols, list)
-            for proto in info.protocols:
-                assert isinstance(proto, type)
-                assert issubclass(proto, Protocol)
-
-    def test_provider_info_has_connections_list(self):
-        """Test that ProviderInformation has connections list."""
-        result = get_all_providers_info()
-        for info in result:
-            assert isinstance(info.connections, list)
-
-    def test_discovers_multiple_providers(self):
-        """Test that multiple providers are discovered."""
-        result = get_all_providers_info()
-        # At least Spotify, YTMusic, and Qobuz should be present
-        assert len(result) >= 3
+        assert len(result) == 2

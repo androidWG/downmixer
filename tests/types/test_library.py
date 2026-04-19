@@ -87,10 +87,10 @@ class TestArtist:
         assert artist.id == "dict_id"
         assert artist.genres == ["jazz"]
 
-    def test_artist_from_dict_empty(self):
-        """Test Artist.from_dict() with empty dict."""
-        artist = Artist.from_dict({})
-        assert artist.name is None
+    def test_artist_from_dict_minimal(self):
+        """Test Artist.from_dict() with minimal data."""
+        artist = Artist.from_dict({"name": "Minimal Artist"})
+        assert artist.name == "Minimal Artist"
         assert artist.id is None
 
     def test_artist_to_dict(self, sample_artist: Artist):
@@ -170,7 +170,7 @@ class TestAlbum:
         """Test Album.from_dict() creates instance correctly."""
         data = {
             "name": "Dict Album",
-            "artists": [{"name": "Artist1", "id": "a1"}],
+            "artists": [Artist(name="Artist1", id="a1")],
             "date": "2024-01-01",
             "track_count": 10,
             "id": "album_dict",
@@ -186,7 +186,7 @@ class TestAlbum:
         data = {"name": "Solo Album"}
         album = Album.from_dict(data)
         assert album.name == "Solo Album"
-        assert album.artists == []
+        assert album.artists is None
 
     def test_album_to_dict(self, sample_album: Album):
         """Test Album.to_dict() converts to dictionary."""
@@ -270,11 +270,13 @@ class TestSong:
 
     def test_song_from_dict(self):
         """Test Song.from_dict() creates instance correctly."""
+        artist = Artist(name="Artist1", id="a1")
+        album = Album(name="Album1", artists=[artist])
         data = {
             "name": "Dict Song",
-            "artists": [{"name": "Artist1", "id": "a1"}],
+            "artists": [artist],
             "duration": 180.0,
-            "album": {"name": "Album1", "artists": [{"name": "Artist1"}]},
+            "album": album,
             "id": "song_dict",
             "isrc": "USTEST123",
         }
@@ -286,30 +288,21 @@ class TestSong:
 
     def test_song_from_dict_minimal(self):
         """Test Song.from_dict() with minimal data."""
-        data = {"name": "Minimal Song"}
+        data = {"name": "Minimal Song", "artists": []}
         song = Song.from_dict(data)
         assert song.name == "Minimal Song"
         assert song.artists == []
         assert song.duration == 0
         assert song.album is None
 
-    def test_song_to_dict_full(self, sample_song: Song):
-        """Test Song.to_dict() with full data."""
-        result = sample_song.to_dict(minimal=False)
+    def test_song_to_dict(self, sample_song: Song):
+        """Test Song.to_dict() converts to dictionary."""
+        result = sample_song.to_dict()
         assert result["name"] == "Test Song"
         assert result["id"] == "song123"
         assert result["duration"] == 210.5
         assert result["lyrics"] == "Test lyrics here"
         assert result["album"]["name"] == "Test Album"
-
-    def test_song_to_dict_minimal(self, sample_song: Song):
-        """Test Song.to_dict() with minimal data."""
-        result = sample_song.to_dict(minimal=True)
-        assert result["name"] == "Test Song"
-        assert result["id"] == "song123"
-        assert result["isrc"] == "USRC12345678"
-        assert "duration" not in result
-        assert "lyrics" not in result
 
     def test_song_hash_with_id(self, sample_song: Song):
         """Test Song hash uses id when available."""
