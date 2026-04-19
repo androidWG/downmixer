@@ -7,14 +7,14 @@ search:
 
 # Types
 
-The `downmixer.types` module provides the core data structures used throughout Downmixer. These types standardize how song metadata, search results, and processing state are represented across different music platforms.
+The `downmixer.types` module provides the core data structures used throughout Downmixer. These types standardize how
+song metadata and search results are represented across different music platforms.
 
 ## Submodules
 
 | Submodule                                      | Description                                                     |
 |------------------------------------------------|-----------------------------------------------------------------|
 | [`library`](../reference/types/library/)       | Core music metadata types (Song, Album, Artist, Playlist, User) |
-| [`processing`](../reference/types/processing/) | Types for download/conversion workflow state                    |
 | [`search`](../reference/types/search/)         | Generic search result wrapper                                   |
 | [`exceptions`](../reference/types/exceptions/) | Custom exceptions and warnings                                  |
 

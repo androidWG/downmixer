@@ -46,36 +46,6 @@ Protocols define the capabilities a provider can offer. A provider can implement
 | [`SupportsLibrary`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsLibrary)             | Access user's saved library (playlists, albums, songs, artists)            |
 | [`SupportsLyrics`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsLyrics)               | Fetch song lyrics                                                          |
 
-## Bundled Providers
-
-### Spotify
-
-**Module:** [`downmixer.providers.spotify`](../reference/providers/spotify/)
-
-:   **Implements**: `SupportsMetadata`, `SupportsLibrary`
-    
-    The Spotify provider uses the [spotipy](https://spotipy.readthedocs.io/) library to interact with the Spotify API.
-    Supports searching, fetching metadata, and accessing user libraries. Requires OAuth authentication.
-
-### YouTube Music
-
-**Module:** [`downmixer.providers.yt_music`](../reference/providers/yt_music/)
-
-:   **Implements**: `SupportsMetadata`, `SupportsLibrary`, `SupportsAudioDownload`
-    
-:   The YouTube Music provider uses [ytmusicapi](https://ytmusicapi.readthedocs.io/) for metadata and
-    [yt-dlp](https://github.com/yt-dlp/yt-dlp) for audio downloads. Can operate without authentication for
-    basic functionality.
-
-### Qobuz
-
-**Module:** [`downmixer.providers.qobuz`](../reference/providers/qobuz/)
-
-:   **Implements**: `SupportsMetadata`, `SupportsAudioDownload`
-    
-    The Qobuz provider offers high-quality audio downloads (up to 24-bit/192kHz FLAC). Requires a paid
-    Qobuz subscription for audio downloads.
-
 ## Creating Custom Providers
 
 Providers must be packages with:
