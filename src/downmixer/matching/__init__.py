@@ -75,7 +75,7 @@ class MatchResult:
     @property
     def artists_match_avg(self) -> float | None:
         """Averages the match score of the list of artists. Returns zero if list is empty."""
-        if not self.artists_match or not self.result_artists_matches:
+        if self.artists_match is None or self.result_artists_matches is None:
             return None
 
         match_values = [x[1] for x in self.artists_match]
@@ -204,13 +204,13 @@ def _match_artist_list(
     return artist_matches, result_artist_matches
 
 
-def _match_length(len1: float, len2: float, ceiling: int = 120):
+def _match_length(len1: float | None, len2: float | None, ceiling: int = 120):
     """Calculates the difference between `len1` and `len2` using an equation and
     returns the y value of this graph. The `ceiling` parameter defines the scale of the x-axis.
 
     See the [`utils.ease`](./utils/#downmixer.matching.utils.ease)
     """
-    if not len1 or not len2:
+    if len1 is None or len2 is None:
         return 50.0
 
     x = downmixer.matching.utils.remap(abs(len1 - len2), 0, ceiling, 0, 1)
