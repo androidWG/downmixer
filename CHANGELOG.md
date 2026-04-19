@@ -6,11 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0b2] - 2026-01-21
+## [0.2.0] - 2026-04-19
 
-### Changed
+This release narrows downmixer to a pure framework library.
 
-- `pyproject.toml` now better reflects current state of the project, with updated links and classifiers
+### Removed
+
+- Spotify, Qobuz, and YouTube Music provider implementations
+- `file_tools` module (Converter, Codec, Container, tag, utils)
+- `processing` module (BasicProcessor)
+- `types.processing.LocalFile`
+- `SupportsAudioDownload` and `SupportsLyrics` protocols
+
+### Fixed
+
+- `_match_length(0.0, 0.0)` incorrectly returning 50 instead of 100
+- `MatchResult.artists_match_avg` returning `None` for empty artist lists instead of `0.0`
 
 ## [0.1.0b1] - 2026-01-21
 

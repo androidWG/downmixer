@@ -1,12 +1,12 @@
 [project]
 name = "downmixer"
-version = "0.1.0b2"
+version = "1.0.0"
 description = "Bridge streaming services easily with advanced matching"
 authors = [{ name = "neufter", email = "neufter.dev@pm.me" }]
 requires-python = ">=3.10"
 readme = "README.md"
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
