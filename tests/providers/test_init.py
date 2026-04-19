@@ -11,9 +11,7 @@ from downmixer.providers import (
 )
 from downmixer.providers.connections import Connection
 from downmixer.providers.protocols import (
-    SupportsAudioDownload,
     SupportsLibrary,
-    SupportsLyrics,
     SupportsMetadata,
 )
 from downmixer.types.library import ResourceType
@@ -163,23 +161,12 @@ class TestListProtocols:
         result = list_protocols()
         assert SupportsMetadata in result
 
-    def test_includes_supports_audio_download(self):
-        """Test that SupportsAudioDownload is included."""
-        result = list_protocols()
-        assert SupportsAudioDownload in result
-
     def test_includes_supports_library(self):
         """Test that SupportsLibrary is included."""
         result = list_protocols()
         assert SupportsLibrary in result
 
-    def test_includes_supports_lyrics(self):
-        """Test that SupportsLyrics is included."""
-        result = list_protocols()
-        assert SupportsLyrics in result
-
     def test_returns_expected_count(self):
         """Test that the expected number of protocols is returned."""
         result = list_protocols()
-        # We have 4 protocols defined
-        assert len(result) == 4
+        assert len(result) == 2

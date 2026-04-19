@@ -39,12 +39,13 @@ Beware of implementation details with clients, they might not like having their 
 
 Protocols define the capabilities a provider can offer. A provider can implement multiple protocols:
 
-| Protocol                                                                                                         | Description                                                                |
-|------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
-| [`SupportsMetadata`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsMetadata)           | Search and fetch metadata for songs, albums, artists, playlists, and users |
-| [`SupportsAudioDownload`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsAudioDownload) | Download audio files for songs                                             |
-| [`SupportsLibrary`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsLibrary)             | Access user's saved library (playlists, albums, songs, artists)            |
-| [`SupportsLyrics`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsLyrics)               | Fetch song lyrics                                                          |
+| Protocol                                                                                               | Description                                                                |
+|--------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| [`SupportsMetadata`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsMetadata) | Search and fetch metadata for songs, albums, artists, playlists, and users |
+| [`SupportsLibrary`](../reference/providers/protocols/#downmixer.providers.protocols.SupportsLibrary)   | Access user's saved library (playlists, albums, songs, artists)            |
+
+Protocols that depend on application-level types (such as `SupportsAudioDownload` returning `LocalFile`, or
+`SupportsLyrics`) should be defined in the consuming application.
 
 ## Creating Custom Providers
 
