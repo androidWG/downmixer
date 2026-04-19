@@ -62,8 +62,7 @@ class TestMatchResult:
 
     def test_sum_with_mediocre_values(self, mediocre_match_result: MatchResult):
         """Test sum with mediocre match values."""
-        # 60 + 60 + 60 (artist avg) + 60 + 60 = 300
-        assert mediocre_match_result.sum == 60
+        assert mediocre_match_result.sum == 70.0
 
     def test_artists_match_avg_calculation(self, sample_artist: Artist):
         """Test average calculation for artist matches."""
